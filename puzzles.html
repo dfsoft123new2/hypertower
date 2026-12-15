@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>箭塔 · 群星纪题库</title>
+<style>
+:root{--paper:#edf2f5;--surface:#f9fbfc;--ink:#10345a;--muted:#506981;--line:#ccd8e0;--accent:#087363;--tint:#e1f2ef;--gold:#b47808;--bad:#ac2b55;--math:'Cambria Math',Cambria,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 'Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:4px;background:var(--surface);min-width:0;padding:6px 10px;accent-color:var(--accent)}
+button,select{cursor:pointer;touch-action:manipulation;min-height:38px}
+button,.brand{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover,select:hover{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true],button[aria-current=true],button[data-act=submit],button[data-act=plant]{background:var(--accent);color:white;border-color:var(--accent)}
+.ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+small{display:inline-flex;gap:2px;vertical-align:middle;color:var(--gold)}small .ico{width:14px;height:14px;fill:currentColor}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.row{display:flex;align-items:center;gap:8px}.row>:first-child{margin-right:auto}
+header{border-bottom:1px solid var(--line);background:var(--surface)}header .row{height:68px}
+.brand{font-size:21px;font-weight:700;gap:10px}.brand .ico{width:26px;height:26px;color:var(--accent)}
+.brand span{font-weight:500;font-size:16px;border-left:1px solid var(--line);padding-left:12px}
+#progress,.meta,.group span,p,.tools,.fields,.pairs,.output{color:var(--muted);font-size:14px}
+#progress b,.tools b{color:var(--accent)}
+.layout{display:grid;grid-template-columns:268px minmax(0,1fr);gap:28px;align-items:start;margin-top:26px;margin-bottom:30px}
+aside{padding:4px 0}aside .row>button{min-height:32px;border-color:transparent;background:transparent}
+#eras{width:100%;margin-top:10px;height:44px}
+.group{margin:22px 0 10px}.numbers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.numbers:last-child{grid-template-columns:repeat(4,minmax(0,1fr))}
+.numbers button{position:relative;height:41px;padding:0;font:16px var(--math)}
+.numbers small{position:absolute;bottom:3px;gap:1px}.numbers .ico{height:8px;width:8px}
+.numbers [aria-current=true] small{color:white}
+main{background:var(--surface);border:1px solid var(--line);padding:24px 30px;border-radius:6px}
+h1{font-size:24px;line-height:1.3;margin:3px 0 0}
+.meta{font-weight:600;color:var(--accent)}
+#goal{margin:16px 0 22px;overflow-wrap:anywhere;background:var(--paper);border-left:3px solid var(--accent);padding:10px 14px;font-size:16px}
+#goal div{display:flex;gap:10px;color:var(--muted);font-size:14px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;aspect-ratio:1;max-width:376px;width:100%;margin:auto}
+.grid button{padding:0;min-height:0;border-radius:2px;font:19px var(--math);color:#7990a4;background:var(--paper)}
+.grid button.on{background:var(--tint);color:var(--accent);border-color:#70afa5;font-weight:600}
+.life{max-width:448px;margin:auto}.life .grid{max-width:none;gap:1px;margin-bottom:12px}.life .grid .on{background:var(--accent);color:white;font-size:12px}
+canvas{width:100%;margin-top:10px;border:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.tools{display:grid;gap:16px;padding-top:2px}.tools select{width:74px}.tools .palette{margin:0}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.palette button{font:20px var(--math);height:46px;padding:0}.split>div:first-child .palette{grid-template-columns:repeat(3,1fr)}.split>div:first-child .palette button{font:inherit;height:38px}
+.output{padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}.output b{font:20px var(--math);display:block}
+.treebox{display:grid;place-items:center;overflow:auto;min-height:195px;background:var(--paper);padding:12px}.tree{max-width:100%;max-height:300px}
+.forest{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.forest>div{max-width:100%;text-align:center;font:14px var(--math)}.forest svg{display:block;margin:auto;max-height:105px}
+.pairs,.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tools .pairs{gap:6px}.tools button{padding:5px}
+.pairs label,.checks label{display:flex;align-items:center;gap:7px;cursor:pointer}.pairs select{flex:1}
+.checks{margin-bottom:15px;gap:6px 16px}.checks label{min-height:36px;font-size:14px}input[type=checkbox]{width:17px;height:17px;flex:none}
+ol{padding-left:26px;max-height:330px;overflow:auto;font-size:13px;margin:6px 0}li{padding:6px 0;border-bottom:1px solid var(--line)}li.met{color:var(--accent);background:var(--tint)}
+.card{padding:9px 0;border-bottom:1px solid var(--line)}.card span:first-child{margin:0;width:28px;color:var(--muted)}.card b{flex:1;font:18px var(--math)}
+table{border-collapse:collapse;width:100%;text-align:center}th,td{border:1px solid var(--line);padding:7px}th{background:var(--paper);font-weight:500}td{font:18px var(--math)}td input{width:100%;text-align:center;max-width:160px}
+.fields{display:flex;gap:14px;margin-top:20px}.fields input{display:block;width:100%;margin-top:6px}
+#status{margin:14px 0;min-height:22px;overflow-wrap:anywhere;font-size:14px}.ok{color:var(--accent)}.error{color:var(--bad)}
+#actions{border-top:1px solid var(--line);padding-top:16px}#actions button:first-child{margin:0}#actions span{flex:1}#actions button{height:42px}#actions button:last-child{min-width:100px}
+.hydra{display:grid;place-items:center;min-height:230px;background:var(--paper);color:var(--accent)}
+.hydra svg{display:block;width:min(100%,360px);height:auto}
+.hydra path{stroke:#7895a5;stroke-width:2;stroke-linecap:round}
+.hydra .head{cursor:pointer;touch-action:manipulation;fill:var(--bad)}
+.hydra .hit{fill:transparent}.hydra .head:is(:hover,:focus-visible) .hit{fill:#ac2b5514}
+.hydra text{font-size:16px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3}
+.hydra-stats{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:8px;margin-top:12px;color:var(--muted);font-size:14px}
+.hydra-stats b{color:var(--ink)}
+.mobile{display:none}
+@media(max-width:960px){.layout{grid-template-columns:240px minmax(0,1fr);gap:18px}main{padding:18px}.split{gap:14px;grid-template-columns:minmax(0,1fr) minmax(210px,.85fr)}.tools{gap:10px}}
+@media(max-width:820px){.mobile{display:inline-flex}.layout{display:block;margin-top:14px}.wrap{padding-inline:14px}aside{display:none}aside.open{display:block;position:fixed;z-index:3;inset:0 auto 0 0;padding:18px;background:var(--paper);width:min(340px,100%);overflow-y:auto;box-shadow:0 0 0 100vmax #122b4755}header .row{height:58px}.brand{font-size:18px}.brand span{font-size:14px}.numbers button{height:44px}}
+@media(max-width:580px){.brand span{display:none}.wrap{padding-inline:10px}main{padding:14px}.layout{margin-top:10px}h1{font-size:20px}.split{grid-template-columns:minmax(0,1fr)}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:center}.tools .palette{width:100%;grid-template-columns:repeat(8,1fr);gap:3px}.tools .palette button{height:40px;font-size:17px}.output{width:100%;padding-top:6px}.output b{display:inline;font-size:17px}.tools .pairs{width:100%}#goal{margin:12px 0 16px;padding:9px 10px;font-size:15px}.row{gap:5px}#actions button{padding:6px 8px;font-size:14px}#actions button:last-child{min-width:0}.pairs:not(.tools .pairs),.checks{grid-template-columns:1fr}.checks{gap:1px}.fields{gap:5px}.card b{font-size:16px}.card span:first-child{width:18px}#status{margin:9px 0}#actions{padding-top:10px}.grid button{font-size:17px}}
+@media(max-width:355px){#actions button .ico:not(:only-child){display:none}.brand .ico{display:none}.tools .palette{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head><body>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-undo-2" viewBox="0 0 24 24">
+  <path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+</symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24">
+  <path d="m15 18-6-6 6-6" />
+</symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24">
+  <path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" />
+</symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24">
+  <path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" />
+</symbol>
+<symbol id="i-list" viewBox="0 0 24 24">
+  <path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" />
+</symbol>
+<symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol>
+<symbol id="i-scan-line" viewBox="0 0 24 24">
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <path d="M7 12h10" />
+</symbol>
+<symbol id="i-layers" viewBox="0 0 24 24">
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24">
+  <path d="m18 14 4 4-4 4" />
+  <path d="m18 2 4 4-4 4" />
+  <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+  <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+  <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+</symbol>
+<symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+<symbol id="i-star" viewBox="0 0 24 24">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</symbol>
+<symbol id="i-plus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</symbol>
+<symbol id="i-minus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+</symbol>
+<symbol id="i-network" viewBox="0 0 24 24">
+  <rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" />
+</symbol>
+<symbol id="i-delete" viewBox="0 0 24 24">
+  <path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+  <path d="m12 9 6 6" />
+  <path d="m18 9-6 6" />
+</symbol></svg>
+<header><div class="wrap row">
+  <div class="brand"><svg class="ico"><use href="#i-layers"/></svg>箭塔 <span>群星纪题库</span></div>
+  <div id="progress"></div><button class="mobile" data-act="menu"><svg class="ico"><use href="#i-list"/></svg>选题</button>
+</div></header>
+<div class="wrap layout">
+  <aside id="menu">
+    <div class="row"><strong>纪元</strong><button data-act="random" title="随机一题" aria-label="随机一题"><svg class="ico"><use href="#i-shuffle"/></svg></button><button class="mobile" data-act="menu" aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <select id="eras" aria-label="纪元"></select>
+    <nav id="numbers" aria-label="题号"></nav>
+  </aside>
+  <main>
+    <div class="row" id="heading"></div>
+    <div id="goal"></div>
+    <section id="editor" aria-label="解题沙盒"></section>
+    <div id="status" role="status"></div>
+    <footer class="row" id="actions"></footer>
+  </main>
+</div>
+<script>
+'use strict';
+// Public inputs only: 24 campaign puzzles followed by 16 extras per era.
+const bank=[
+{"name":"三颗头 · 速斩","tree":[[],[],[]],"kind":"kill","maxCuts":6,"target":3},
+{"name":"三颗头 · 定刀","tree":[[],[],[]],"kind":"exact","maxCuts":3,"target":3},
+{"name":"三颗头 · 收获","tree":[[],[],[]],"kind":"reward","maxCuts":18,"target":3},
+{"name":"第一次再生 · 速斩","tree":[[[]]],"kind":"kill","maxCuts":6,"target":3},
+{"name":"第一次再生 · 定刀","tree":[[[]]],"kind":"exact","maxCuts":3,"target":3},
+{"name":"第一次再生 · 收获","tree":[[[]]],"kind":"reward","maxCuts":18,"target":6},
+{"name":"先斩哪枝 · 速斩","tree":[[[]],[]],"kind":"kill","maxCuts":7,"target":4},
+{"name":"先斩哪枝 · 定刀","tree":[[[]],[]],"kind":"exact","maxCuts":5,"target":5},
+{"name":"先斩哪枝 · 收获","tree":[[[]],[]],"kind":"reward","maxCuts":18,"target":8},
+{"name":"双生枝 · 速斩","tree":[[[]],[[]]],"kind":"kill","maxCuts":10,"target":7},
+{"name":"双生枝 · 定刀","tree":[[[]],[[]]],"kind":"exact","maxCuts":9,"target":9},
+{"name":"双生枝 · 收获","tree":[[[]],[[]]],"kind":"reward","maxCuts":18,"target":15},
+{"name":"分叉的代价 · 速斩","tree":[[[],[]]],"kind":"kill","maxCuts":13,"target":10},
+{"name":"分叉的代价 · 定刀","tree":[[[],[]]],"kind":"exact","maxCuts":12,"target":12},
+{"name":"分叉的代价 · 收获","tree":[[[],[]]],"kind":"reward","maxCuts":18,"target":22},
+{"name":"三枝并立 · 速斩","tree":[[[]],[[]],[[]]],"kind":"kill","maxCuts":15,"target":12},
+{"name":"三枝并立 · 定刀","tree":[[[]],[[]],[[]]],"kind":"exact","maxCuts":14,"target":14},
+{"name":"三枝并立 · 收获","tree":[[[]],[[]],[[]]],"kind":"reward","maxCuts":18,"target":27},
+{"name":"别急着清根 · 速斩","tree":[[[],[]],[]],"kind":"kill","maxCuts":14,"target":11},
+{"name":"别急着清根 · 定刀","tree":[[[],[]],[]],"kind":"exact","maxCuts":13,"target":13},
+{"name":"别急着清根 · 收获","tree":[[[],[]],[]],"kind":"reward","maxCuts":18,"target":26},
+{"name":"时机就是答案 · 速斩","tree":[[[],[]],[],[]],"kind":"kill","maxCuts":15,"target":12},
+{"name":"时机就是答案 · 定刀","tree":[[[],[]],[],[]],"kind":"exact","maxCuts":14,"target":14},
+{"name":"时机就是答案 · 收获","tree":[[[],[]],[],[]],"kind":"reward","maxCuts":18,"target":27},
+{"name":"双珠 · 速斩","tree":[[[]],[],[]],"kind":"kill","maxCuts":8,"target":5},
+{"name":"疏星 · 定刀","tree":[[[]],[],[],[],[]],"kind":"exact","maxCuts":10,"target":10},
+{"name":"双枝独芽 · 收获","tree":[[[]],[[]],[]],"kind":"reward","maxCuts":12,"target":16,"high":18},
+{"name":"交错 · 速斩","tree":[[[]],[[]],[],[]],"kind":"kill","maxCuts":12,"target":9},
+{"name":"三叶钟 · 定刀","tree":[[[]],[[]],[],[],[]],"kind":"exact","maxCuts":17,"target":17},
+{"name":"两岸 · 收获","tree":[[[]],[[]],[],[],[],[],[]],"kind":"reward","maxCuts":23,"target":27,"high":29},
+{"name":"三岔口 · 速斩","tree":[[[]],[[]],[[]],[]],"kind":"kill","maxCuts":16,"target":13},
+{"name":"错拍 · 定刀","tree":[[[]],[[]],[[]],[],[],[]],"kind":"exact","maxCuts":22,"target":22},
+{"name":"垂穗 · 收获","tree":[[[],[]],[],[],[]],"kind":"reward","maxCuts":24,"target":34,"high":36},
+{"name":"并蒂 · 速斩","tree":[[[],[]],[[]]],"kind":"kill","maxCuts":19,"target":16},
+{"name":"回环 · 定刀","tree":[[[],[]],[[]],[]],"kind":"exact","maxCuts":23,"target":23},
+{"name":"四重奏 · 收获","tree":[[[]],[[]],[[]],[[]]],"kind":"reward","maxCuts":26,"target":36,"high":38},
+{"name":"满枝 · 定刀","tree":[[[]],[[]],[[]],[[]],[]],"kind":"exact","maxCuts":28,"target":28},
+{"name":"分流 · 速斩","tree":[[[],[]],[[]],[[]]],"kind":"kill","maxCuts":26,"target":23},
+{"name":"叠鳞 · 收获","tree":[[[],[]],[[]],[[]],[]],"kind":"reward","maxCuts":30,"target":43,"high":45},
+{"name":"终局 · 定刀","tree":[[[],[]],[[]],[[]],[],[]],"kind":"exact","maxCuts":32,"target":32},
+{"target":[1,[0,1]],"parts":3},
+{"target":[1,[1,0]],"parts":3},
+{"target":[1,[0,1]],"parts":3},
+{"target":[[1,[1,0]],[1,[1,0]]],"parts":4},
+{"target":[[1,[0,1]],[1,[0,1]]],"parts":4},
+{"target":[[1,[1,0]],[1,[1,0]]],"parts":4},
+{"target":[[[[1,[0,1]],[1,[0,1]]],0],0],"parts":5},
+{"target":[[[[1,[1,0]],[1,[1,0]]],0],0],"parts":5},
+{"target":[2,[0,1]],"parts":3},
+{"target":[2,[1,0]],"parts":3},
+{"target":[2,[0,1]],"parts":3},
+{"target":[[2,[1,0]],[2,[1,0]]],"parts":4},
+{"target":[[2,[0,1]],[2,[0,1]]],"parts":4},
+{"target":[[2,[1,0]],[2,[1,0]]],"parts":4},
+{"target":[[[[2,[0,1]],[2,[0,1]]],0],0],"parts":5},
+{"target":[[[[2,[1,0]],[2,[1,0]]],0],0],"parts":5},
+{"target":[3,[0,1]],"parts":3},
+{"target":[3,[1,0]],"parts":3},
+{"target":[3,[0,1]],"parts":3},
+{"target":[[3,[1,0]],[3,[1,0]]],"parts":4},
+{"target":[[3,[0,1]],[3,[0,1]]],"parts":4},
+{"target":[[3,[1,0]],[3,[1,0]]],"parts":4},
+{"target":[[[[3,[0,1]],[3,[0,1]]],0],0],"parts":5},
+{"target":[[[[3,[1,0]],[3,[1,0]]],0],0],"parts":5},
+{"target":[[0,1],2],"parts":3},
+{"target":[[1,0],3],"parts":3},
+{"target":[3,2],"parts":3},
+{"target":[2,3],"parts":3},
+{"target":[[[[0,1],2],0],0],"parts":4},
+{"target":[[[[1,0],3],0],0],"parts":4},
+{"target":[[[3,2],0],0],"parts":4},
+{"target":[[[2,3],0],0],"parts":4},
+{"target":[[[[[0,1],2],0],0],[[0,1],2]],"parts":5},
+{"target":[[[[[1,0],3],0],0],[[1,0],3]],"parts":5},
+{"target":[[[[3,2],0],0],[3,2]],"parts":5},
+{"target":[[[[2,3],0],0],[2,3]],"parts":5},
+{"target":[[[[[0,1],2],0],0],[[[[[0,1],2],0],0],[[0,1],2]]],"parts":6},
+{"target":[[[[[1,0],3],0],0],[[[[[1,0],3],0],0],[[1,0],3]]],"parts":6},
+{"target":[[[[3,2],0],0],[[[[3,2],0],0],[3,2]]],"parts":6},
+{"target":[[[[2,3],0],0],[[[[2,3],0],0],[2,3]]],"parts":6},
+{"minimum":1,"target":1,"colors":1,"soil":0},
+{"minimum":2,"target":3,"colors":2,"soil":0},
+{"minimum":4,"target":7,"colors":3,"soil":0},
+{"minimum":1,"target":1,"colors":1,"soil":0},
+{"minimum":2,"target":3,"colors":2,"soil":0},
+{"minimum":4,"target":7,"colors":3,"soil":0},
+{"minimum":1,"target":1,"colors":1,"soil":0},
+{"minimum":2,"target":3,"colors":2,"soil":0},
+{"minimum":1,"target":2,"colors":1,"soil":1},
+{"minimum":4,"target":6,"colors":2,"soil":1},
+{"minimum":8,"target":12,"colors":3,"soil":1},
+{"minimum":1,"target":2,"colors":1,"soil":1},
+{"minimum":4,"target":6,"colors":2,"soil":1},
+{"minimum":8,"target":12,"colors":3,"soil":1},
+{"minimum":1,"target":2,"colors":1,"soil":1},
+{"minimum":4,"target":6,"colors":2,"soil":1},
+{"minimum":2,"target":3,"colors":1,"soil":2},
+{"minimum":6,"target":9,"colors":2,"soil":2},
+{"minimum":10,"target":15,"colors":3,"soil":2},
+{"minimum":2,"target":3,"colors":1,"soil":2},
+{"minimum":6,"target":9,"colors":2,"soil":2},
+{"minimum":10,"target":15,"colors":3,"soil":2},
+{"minimum":2,"target":3,"colors":1,"soil":2},
+{"minimum":6,"target":9,"colors":2,"soil":2},
+{"minimum":4,"target":6,"colors":2,"soil":1,"depth":10},
+{"minimum":7,"target":9,"colors":2,"soil":2,"depth":10},
+{"minimum":10,"target":12,"colors":2,"soil":3,"depth":10},
+{"minimum":13,"target":15,"colors":2,"soil":4,"depth":10},
+{"minimum":11,"target":14,"colors":3,"soil":1,"depth":10},
+{"minimum":16,"target":19,"colors":3,"soil":2,"depth":10},
+{"minimum":19,"target":22,"colors":3,"soil":3,"depth":10},
+{"minimum":22,"target":25,"colors":3,"soil":4,"depth":10},
+{"minimum":12,"target":16,"colors":2,"soil":5,"depth":10},
+{"minimum":13,"target":17,"colors":2,"soil":6,"depth":10},
+{"minimum":14,"target":18,"colors":2,"soil":7,"depth":10},
+{"minimum":15,"target":19,"colors":2,"soil":8,"depth":10},
+{"minimum":21,"target":26,"colors":3,"soil":5,"depth":10},
+{"minimum":22,"target":27,"colors":3,"soil":6,"depth":10},
+{"minimum":23,"target":28,"colors":3,"soil":7,"depth":10},
+{"minimum":24,"target":29,"colors":3,"soil":8,"depth":10},
+{"cards":[[0,0,1,0,0,0],[0,2,0,0,0,0],[1,0,0,0,0,0],[0,1,0,0,0,0],[2,0,0,0,0,0],[0,0,2,0,0,0]]},
+{"cards":[[0,0,0,2,0,0],[0,2,0,0,0,0],[0,0,2,0,0,0],[0,0,1,0,0,0],[0,0,0,1,0,0],[0,1,0,0,0,0]]},
+{"cards":[[0,0,2,0,0,0],[0,2,0,0,0,0],[2,0,0,0,0,0],[0,0,1,0,0,0],[0,1,0,0,0,0],[1,0,0,0,0,0]]},
+{"cards":[[0,0,2,0,0,0],[0,0,0,1,0,0],[0,2,0,0,0,0],[0,0,1,0,0,0],[0,0,0,2,0,0],[0,1,0,0,0,0]]},
+{"cards":[[0,1,0,0,0,0],[0,0,1,0,0,0],[0,0,2,0,0,0],[2,0,0,0,0,0],[0,2,0,0,0,0],[1,0,0,0,0,0]]},
+{"cards":[[0,0,0,2,0,0],[0,0,2,0,0,0],[0,0,1,0,0,0],[0,0,0,1,0,0],[0,2,0,0,0,0],[0,1,0,0,0,0]]},
+{"cards":[[0,1,0,0,0,0],[0,0,2,0,0,0],[0,2,0,0,0,0],[2,0,0,0,0,0],[0,0,1,0,0,0],[1,0,0,0,0,0]]},
+{"cards":[[0,0,1,0,0,0],[0,0,0,1,0,0],[0,1,0,0,0,0],[0,0,0,2,0,0],[0,0,2,0,0,0],[0,2,0,0,0,0]]},
+{"cards":[[2,0,0,0,0,0],[1,2,0,0,0,0],[1,1,0,0,0,0],[1,0,1,0,0,0],[1,0,2,0,0,0],[3,0,0,0,0,0]]},
+{"cards":[[1,0,1,0,0,0],[1,1,0,0,0,0],[1,0,2,0,0,0],[1,0,0,2,0,0],[1,0,0,1,0,0],[1,2,0,0,0,0]]},
+{"cards":[[1,0,1,0,0,0],[1,2,0,0,0,0],[2,0,0,0,0,0],[1,0,2,0,0,0],[1,1,0,0,0,0],[3,0,0,0,0,0]]},
+{"cards":[[1,0,0,1,0,0],[1,0,2,0,0,0],[1,0,1,0,0,0],[1,0,0,2,0,0],[1,1,0,0,0,0],[1,2,0,0,0,0]]},
+{"cards":[[1,0,1,0,0,0],[2,0,0,0,0,0],[1,1,0,0,0,0],[1,0,2,0,0,0],[1,2,0,0,0,0],[3,0,0,0,0,0]]},
+{"cards":[[1,1,0,0,0,0],[1,0,0,2,0,0],[1,0,2,0,0,0],[1,0,0,1,0,0],[1,2,0,0,0,0],[1,0,1,0,0,0]]},
+{"cards":[[1,2,0,0,0,0],[1,0,2,0,0,0],[2,0,0,0,0,0],[3,0,0,0,0,0],[1,0,1,0,0,0],[1,1,0,0,0,0]]},
+{"cards":[[1,0,2,0,0,0],[1,1,0,0,0,0],[1,0,0,1,0,0],[1,2,0,0,0,0],[1,0,0,2,0,0],[1,0,1,0,0,0]]},
+{"cards":[[2,0,1,0,0,0],[2,0,2,0,0,0],[2,2,0,0,0,0],[4,0,0,0,0,0],[3,0,0,0,0,0],[2,1,0,0,0,0]]},
+{"cards":[[2,0,2,0,0,0],[2,0,0,2,0,0],[2,1,0,0,0,0],[2,2,0,0,0,0],[2,0,0,1,0,0],[2,0,1,0,0,0]]},
+{"cards":[[2,2,0,0,0,0],[3,0,0,0,0,0],[2,0,1,0,0,0],[4,0,0,0,0,0],[2,0,2,0,0,0],[2,1,0,0,0,0]]},
+{"cards":[[2,0,0,2,0,0],[2,0,1,0,0,0],[2,2,0,0,0,0],[2,0,0,1,0,0],[2,1,0,0,0,0],[2,0,2,0,0,0]]},
+{"cards":[[4,0,0,0,0,0],[2,1,0,0,0,0],[2,0,1,0,0,0],[3,0,0,0,0,0],[2,0,2,0,0,0],[2,2,0,0,0,0]]},
+{"cards":[[2,0,0,1,0,0],[2,0,1,0,0,0],[2,0,0,2,0,0],[2,1,0,0,0,0],[2,2,0,0,0,0],[2,0,2,0,0,0]]},
+{"cards":[[2,0,2,0,0,0],[4,0,0,0,0,0],[2,1,0,0,0,0],[3,0,0,0,0,0],[2,0,1,0,0,0],[2,2,0,0,0,0]]},
+{"cards":[[2,0,0,1,0,0],[2,0,0,2,0,0],[2,2,0,0,0,0],[2,1,0,0,0,0],[2,0,1,0,0,0],[2,0,2,0,0,0]]},
+{"cards":[[4,2,2,0,0,0],[2,3,1,0,0,0],[5,3,2,0,0,0],[3,2,1,0,0,0],[6,3,2,0,0,0],[1,3,1,0,0,0]],"reverse":false,"tolerance":1},
+{"cards":[[1,3,1,0,0,0],[6,0,2,0,0,0],[3,0,1,0,0,0],[4,0,2,0,0,0],[2,2,1,0,0,0],[5,2,2,0,0,0]],"reverse":true,"tolerance":2},
+{"cards":[[6,3,2,0,0,0],[4,1,2,0,0,0],[1,2,1,0,0,0],[3,2,1,0,0,0],[2,1,1,0,0,0],[5,1,2,0,0,0]],"reverse":false,"tolerance":3},
+{"cards":[[2,2,1,0,0,0],[5,2,2,0,0,0],[1,2,1,0,0,0],[6,3,2,0,0,0],[3,0,1,0,0,0],[4,3,2,0,0,0]],"reverse":true,"tolerance":1},
+{"cards":[[5,2,2,2,0,0],[1,3,2,1,0,0],[6,0,3,2,0,0],[3,3,1,1,0,0],[2,3,1,1,0,0],[4,3,1,2,0,0]],"reverse":false,"tolerance":2},
+{"cards":[[3,2,3,1,0,0],[2,2,2,1,0,0],[5,0,1,2,0,0],[1,0,2,1,0,0],[6,3,3,2,0,0],[4,3,1,2,0,0]],"reverse":true,"tolerance":3},
+{"cards":[[2,3,1,1,0,0],[3,2,2,1,0,0],[4,2,3,2,0,0],[6,1,3,2,0,0],[1,1,3,1,0,0],[5,2,1,2,0,0]],"reverse":false,"tolerance":1},
+{"cards":[[3,1,2,1,0,0],[1,1,2,1,0,0],[4,2,3,2,0,0],[6,3,2,2,0,0],[5,2,1,2,0,0],[2,2,2,1,0,0]],"reverse":true,"tolerance":2},
+{"cards":[[4,1,0,3,2,0],[2,3,0,2,1,0],[1,0,0,2,1,0],[6,2,0,3,2,0],[5,1,0,3,2,0],[3,1,0,1,1,0]],"reverse":false,"tolerance":3},
+{"cards":[[3,2,0,3,1,0],[2,1,0,1,1,0],[4,1,0,3,2,0],[6,0,0,3,2,0],[1,2,0,3,1,0],[5,3,0,2,2,0]],"reverse":true,"tolerance":1},
+{"cards":[[3,1,0,2,1,0],[2,2,0,2,1,0],[1,2,0,2,1,0],[5,3,0,1,2,0],[6,3,0,1,2,0],[4,3,0,2,2,0]],"reverse":false,"tolerance":2},
+{"cards":[[6,0,0,1,2,0],[3,2,0,1,1,0],[5,1,0,2,2,0],[4,1,0,1,2,0],[1,1,0,2,1,0],[2,2,0,1,1,0]],"reverse":true,"tolerance":3},
+{"cards":[[1,3,0,0,1,1],[2,2,0,0,1,1],[4,3,0,0,3,2],[3,2,0,0,3,1],[6,1,0,0,2,2],[5,1,0,0,2,2]],"reverse":false,"tolerance":1},
+{"cards":[[5,0,0,0,2,2],[3,3,0,0,3,1],[1,0,0,0,1,1],[2,3,0,0,2,1],[4,0,0,0,3,2],[6,2,0,0,2,2]],"reverse":true,"tolerance":2},
+{"cards":[[5,0,0,0,2,2],[6,0,0,0,3,2],[3,0,0,0,2,1],[4,2,0,0,2,2],[2,1,0,0,2,1],[1,0,0,0,3,1]],"reverse":false,"tolerance":3},
+{"cards":[[4,1,0,0,2,2],[2,3,0,0,2,1],[5,3,0,0,1,2],[3,1,0,0,2,1],[6,0,0,0,3,2],[1,3,0,0,3,1]],"reverse":true,"tolerance":1},
+{"rule":"B3/S23","steps":40,"limit":5,"budget":4,"target":4,"period":1},
+{"rule":"B3/S23","steps":40,"limit":5,"budget":3,"target":3,"period":2},
+{"rule":"B3/S23","steps":40,"limit":5,"budget":5,"target":5,"period":4},
+{"rule":"B3/S23","steps":40,"limit":5,"budget":5,"target":33,"period":0},
+{"rule":"B3/S23","steps":40,"limit":7,"budget":7,"target":96,"period":0},
+{"rule":"B3/S23","steps":140,"limit":7,"budget":7,"target":0,"period":1},
+{"rule":"B3/S23","steps":40,"limit":6,"budget":6,"target":6,"period":2},
+{"rule":"B36/S23","steps":40,"limit":12,"budget":12,"target":53,"period":0},
+{"rule":"B3/S23","steps":60,"limit":5,"budget":4,"target":4,"period":1},
+{"rule":"B3/S23","steps":60,"limit":5,"budget":3,"target":3,"period":2},
+{"rule":"B3/S23","steps":60,"limit":5,"budget":5,"target":5,"period":4},
+{"rule":"B3/S23","steps":60,"limit":5,"budget":5,"target":79,"period":0},
+{"rule":"B3/S23","steps":60,"limit":7,"budget":7,"target":78,"period":0},
+{"rule":"B3/S23","steps":140,"limit":7,"budget":7,"target":0,"period":1},
+{"rule":"B3/S23","steps":60,"limit":6,"budget":6,"target":6,"period":2},
+{"rule":"B36/S23","steps":60,"limit":12,"budget":12,"target":48,"period":0},
+{"rule":"B3/S23","steps":80,"limit":5,"budget":4,"target":4,"period":1},
+{"rule":"B3/S23","steps":80,"limit":5,"budget":3,"target":3,"period":2},
+{"rule":"B3/S23","steps":80,"limit":5,"budget":5,"target":5,"period":4},
+{"rule":"B3/S23","steps":80,"limit":5,"budget":5,"target":67,"period":0},
+{"rule":"B3/S23","steps":80,"limit":7,"budget":7,"target":95,"period":0},
+{"rule":"B3/S23","steps":140,"limit":7,"budget":7,"target":0,"period":1},
+{"rule":"B3/S23","steps":80,"limit":6,"budget":6,"target":6,"period":2},
+{"rule":"B36/S23","steps":80,"limit":12,"budget":12,"target":104,"period":0},
+{"rule":"B3/S23","steps":18,"limit":6,"budget":3,"target":3,"period":2},
+{"rule":"B3/S23","steps":26,"limit":6,"budget":5,"target":5,"period":4},
+{"rule":"B3/S23","steps":34,"limit":6,"budget":6,"target":6,"period":2},
+{"rule":"B3/S23","steps":42,"limit":6,"budget":4,"target":4,"period":1},
+{"rule":"B3/S23","steps":50,"limit":6,"budget":5,"target":64,"period":0},
+{"rule":"B3/S23","steps":58,"limit":7,"budget":7,"target":71,"period":0},
+{"rule":"B36/S23","steps":66,"limit":12,"budget":12,"target":86,"period":0},
+{"rule":"B3/S23","steps":146,"limit":7,"budget":7,"target":0,"period":1},
+{"rule":"B36/S23","steps":42,"limit":6,"budget":3,"target":3,"period":2},
+{"rule":"B36/S23","steps":50,"limit":6,"budget":5,"target":5,"period":4},
+{"rule":"B36/S23","steps":58,"limit":6,"budget":6,"target":6,"period":2},
+{"rule":"B36/S23","steps":66,"limit":6,"budget":4,"target":4,"period":1},
+{"rule":"B3/S23","steps":74,"limit":6,"budget":5,"target":71,"period":0},
+{"rule":"B3/S23","steps":82,"limit":7,"budget":7,"target":100,"period":0},
+{"rule":"B36/S23","steps":90,"limit":12,"budget":12,"target":85,"period":0},
+{"rule":"B3/S23","steps":170,"limit":7,"budget":7,"target":0,"period":1},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":4,"minimum":16,"target":107,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":4,"minimum":16,"target":107,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":4,"minimum":16,"target":107,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":4,"minimum":16,"target":107,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":1000},
+{"states":3,"minimum":20,"target":21,"maxSteps":1000},
+{"states":2,"minimum":5,"target":6,"maxSteps":6},
+{"states":3,"minimum":20,"target":21,"maxSteps":21},
+{"states":4,"minimum":16,"target":107,"maxSteps":107},
+{"states":2,"minimum":5,"target":6,"maxSteps":6},
+{"states":3,"minimum":20,"target":21,"maxSteps":21},
+{"states":4,"minimum":16,"target":107,"maxSteps":107},
+{"states":2,"minimum":5,"target":6,"maxSteps":6},
+{"states":3,"minimum":20,"target":21,"maxSteps":21},
+{"states":3,"minimum":3,"target":5,"maxSteps":5,"dir":"R","ones":1},
+{"states":3,"minimum":4,"target":6,"maxSteps":6,"dir":"L","ones":1},
+{"states":3,"minimum":5,"target":7,"maxSteps":7,"dir":"R","ones":2},
+{"states":3,"minimum":6,"target":8,"maxSteps":8,"dir":"L","ones":1},
+{"states":3,"minimum":7,"target":9,"maxSteps":9,"dir":"R","ones":1},
+{"states":3,"minimum":8,"target":10,"maxSteps":10,"dir":"L","ones":2},
+{"states":3,"minimum":9,"target":11,"maxSteps":11,"dir":"R","ones":1},
+{"states":3,"minimum":10,"target":12,"maxSteps":12,"dir":"L","ones":1},
+{"states":4,"minimum":11,"target":13,"maxSteps":13,"dir":"R","ones":2},
+{"states":4,"minimum":12,"target":14,"maxSteps":14,"dir":"L","ones":1},
+{"states":4,"minimum":13,"target":15,"maxSteps":15,"dir":"R","ones":1},
+{"states":4,"minimum":14,"target":16,"maxSteps":16,"dir":"L","ones":2},
+{"states":4,"minimum":15,"target":17,"maxSteps":17,"dir":"R","ones":1},
+{"states":4,"minimum":16,"target":18,"maxSteps":18,"dir":"L","ones":1},
+{"states":4,"minimum":17,"target":19,"maxSteps":19,"dir":"R","ones":2},
+{"states":4,"minimum":18,"target":20,"maxSteps":20,"dir":"L","ones":1},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","0RC","1LA","0RA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0LA","1LB"]}},
+{"machine":{"states":2,"symbols":2,"table":["0RB","1RH","0RA","1LB"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","1LA","1LA","1LA","1RC"]}},
+{"machine":{"states":3,"symbols":2,"table":["0LB","0RB","1RA","0RB","1RA","1RH"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RB","1RH","1RC","1LA","1LB","1RA"]}},
+{"machine":{"states":3,"symbols":2,"table":["0RC","1RH","1LA","1RA","0RB","0LB"]}},
+{"machine":{"states":4,"symbols":2,"table":["1RB","1RB","0LD","0RC","0LA","0RC","1RH","1RC"]}},
+{"machine":{"states":4,"symbols":2,"table":["0RD","0LD","1RD","1RB","0RA","0LB","1LC","1RH"]}},
+{"machine":{"states":4,"symbols":2,"table":["1LC","1RB","1RB","1LA","0LD","1RH","1LB","1RC"]}},
+{"machine":{"states":4,"symbols":2,"table":["1RB","1RC","1LC","1RH","0RD","0RC","1RB","0LB"]}},
+{"machine":{"states":5,"symbols":2,"table":["1LC","0RB","0LD","1RH","0RC","1LB","1RE","1RD","0LE","0RB"]}},
+{"machine":{"states":5,"symbols":2,"table":["1RC","1LA","0LC","0RC","1LE","0LC","0RC","1RH","0RA","1RB"]}},
+{"machine":{"states":5,"symbols":2,"table":["0RE","1RH","1LD","1LD","1RB","1LE","1LE","0LD","1RC","0RE"]}},
+{"machine":{"states":5,"symbols":2,"table":["1RD","1RH","1RC","0LD","0RC","0RE","1LC","0RC","0RD","1LC"]}},
+{"machine":{"states":6,"symbols":2,"table":["0RD","1LA","0LC","0LF","0RC","1LC","1RF","0LE","0LF","1RH","1RB","0RA"]}},
+{"machine":{"states":6,"symbols":2,"table":["1RF","0RF","1RA","1LA","1RH","0LF","0LD","0LF","0RB","0RD","1LB","0RC"]}},
+{"machine":{"states":6,"symbols":2,"table":["1RC","1RH","1LF","1LE","1RF","1LB","0LF","0LA","1RB","1RB","0RB","1LB"]}},
+{"machine":{"states":6,"symbols":2,"table":["0LC","1RH","0LB","1RC","0LF","1LC","1RB","1LF","0LF","1RA","1RB","0LD"]}},
+{"clauses":[[[31,1],[35,0],[6,0]],[[7,1],[15,0],[22,1],[29,0]],[[7,1],[14,0],[4,0],[28,1],[10,0]],[[11,1],[1,0],[56,0]],[[11,1],[9,0],[21,1],[54,1]],[[19,1],[33,1],[27,0],[8,1],[39,1]],[[4,0],[56,0],[51,1]],[[36,0],[47,0],[62,0],[51,1]],[[52,0],[51,1],[48,0],[46,0],[10,0]],[[52,0],[57,0],[43,0]],[[13,0],[36,0],[24,1],[2,1]],[[30,1],[2,1],[13,0],[48,0],[45,0]],[[21,1],[42,1],[32,0]],[[19,1],[2,1],[0,1],[7,1]],[[31,1],[51,1],[50,1],[25,1],[1,0]],[[62,0],[6,0],[11,1]],[[25,1],[36,0],[34,1],[61,0]],[[56,0],[3,0],[36,0],[57,0],[53,0]],[[32,0],[43,0],[45,0]],[[4,0],[20,0],[31,1],[47,0]],[[24,1],[28,1],[33,1],[36,0],[18,1]],[[50,1],[43,0],[28,1]],[[52,0],[19,1],[21,1],[49,1]],[[59,1],[34,1],[37,1],[49,1],[23,1]]]},
+{"clauses":[[[11,1],[38,1],[9,0]],[[55,1],[45,0],[20,1],[60,0]],[[41,1],[27,0],[49,1],[8,1],[38,1]],[[38,1],[20,1],[51,1]],[[58,1],[32,1],[48,0],[14,0]],[[60,0],[13,0],[27,0],[61,0],[59,1]],[[6,1],[9,0],[41,1]],[[12,1],[3,1],[17,0],[40,1]],[[41,1],[49,1],[14,0],[59,1],[51,1]],[[58,1],[60,0],[8,1]],[[8,1],[17,0],[22,0],[63,0]],[[30,1],[25,0],[37,1],[60,0],[12,1]],[[51,1],[29,0],[42,1]],[[52,1],[16,1],[14,0],[34,1]],[[5,0],[47,0],[23,0],[33,0],[46,0]],[[18,1],[27,0],[55,1]],[[29,0],[60,0],[38,1],[9,0]],[[34,1],[46,0],[50,1],[25,0],[32,1]],[[58,1],[40,1],[50,1]],[[20,1],[5,0],[61,0],[29,0]],[[18,1],[43,1],[12,1],[23,0],[47,0]],[[37,1],[31,0],[51,1]],[[49,1],[32,1],[59,1],[21,1]],[[38,1],[49,1],[60,0],[53,0],[23,0]]]},
+{"clauses":[[[56,1],[42,0],[12,0]],[[38,0],[11,1],[18,0],[61,1]],[[20,0],[42,0],[13,1],[50,1],[6,0]],[[6,0],[2,1],[11,1]],[[49,0],[28,0],[43,0],[44,1]],[[42,0],[13,1],[59,1],[29,0],[62,0]],[[45,0],[19,0],[51,0]],[[20,0],[31,0],[45,0],[41,0]],[[9,1],[47,1],[29,0],[30,1],[50,1]],[[46,0],[44,1],[50,1]],[[60,0],[14,1],[4,1],[45,0]],[[10,0],[41,0],[33,0],[57,0],[37,1]],[[25,0],[12,0],[3,1]],[[59,1],[27,0],[1,0],[38,0]],[[31,0],[21,0],[37,1],[23,0],[44,1]],[[21,0],[1,0],[29,0]],[[30,1],[44,1],[22,0],[25,0]],[[58,0],[21,0],[16,0],[32,0],[36,0]],[[47,1],[60,0],[7,1]],[[20,0],[47,1],[61,1],[4,1]],[[57,0],[50,1],[30,1],[25,0],[63,0]],[[3,1],[38,0],[2,1]],[[2,1],[21,0],[44,1],[17,1]],[[46,0],[15,0],[59,1],[7,1],[39,0]]]},
+{"clauses":[[[36,1],[45,0],[15,0]],[[21,0],[40,1],[16,0],[14,0]],[[58,1],[24,1],[49,0],[9,1],[26,0]],[[3,0],[30,1],[48,1]],[[13,0],[4,0],[28,0],[56,0]],[[37,1],[42,0],[41,0],[62,0],[48,1]],[[0,0],[41,0],[42,0]],[[34,1],[52,0],[50,0],[7,0]],[[15,0],[13,0],[17,1],[19,1],[51,0]],[[13,0],[28,0],[49,0]],[[62,0],[31,1],[0,0],[17,1]],[[3,0],[61,1],[21,0],[50,0],[13,0]],[[27,0],[58,1],[3,0]],[[24,1],[46,0],[29,1],[39,0]],[[41,0],[19,1],[33,1],[13,0],[42,0]],[[60,1],[53,0],[15,0]],[[21,0],[57,1],[4,0],[22,0]],[[30,1],[25,1],[44,0],[11,1],[52,0]],[[7,0],[37,1],[17,1]],[[23,1],[30,1],[32,0],[0,0]],[[22,0],[44,0],[28,0],[0,0],[46,0]],[[21,0],[5,0],[56,0]],[[47,1],[43,0],[62,0],[59,0]],[[58,1],[40,1],[49,0],[6,1],[25,1]]]},
+{"clauses":[[[17,1],[48,0],[18,1]],[[5,1],[6,0],[14,0],[30,0]],[[32,1],[6,0],[22,0],[31,0],[47,1]],[[1,1],[57,1],[21,0]],[[41,0],[44,0],[13,1],[4,1]],[[31,0],[7,0],[22,0],[34,1],[18,1]],[[63,0],[34,1],[47,1]],[[10,1],[54,0],[36,0],[21,0]],[[42,0],[6,0],[8,0],[52,1],[45,0]],[[13,1],[48,0],[63,0]],[[49,0],[59,0],[53,0],[60,1]],[[17,1],[36,0],[49,0],[62,0],[1,1]],[[42,0],[49,0],[12,1]],[[21,0],[46,0],[10,1],[62,0]],[[36,0],[42,0],[59,0],[38,1],[17,1]],[[1,1],[60,1],[53,0]],[[13,1],[20,0],[8,0],[16,0]],[[55,1],[51,1],[28,0],[15,0],[40,1]],[[25,1],[34,1],[59,0]],[[26,1],[37,1],[42,0],[3,0]],[[13,1],[33,1],[18,1],[26,1],[52,1]],[[26,1],[25,1],[39,1]],[[54,0],[5,1],[13,1],[40,1]],[[45,0],[60,1],[44,0],[41,0],[50,0]]]},
+{"clauses":[[[61,0],[52,0],[21,0]],[[52,0],[36,1],[12,0],[46,0]],[[7,0],[52,0],[58,0],[54,0],[4,1]],[[63,0],[21,0],[58,0]],[[6,1],[21,0],[62,0],[16,1]],[[26,1],[36,1],[3,1],[0,0],[20,1]],[[37,1],[21,0],[26,1]],[[61,0],[32,0],[58,0],[2,0]],[[27,0],[8,0],[59,0],[61,0],[54,0]],[[13,0],[62,0],[47,0]],[[1,0],[2,0],[55,1],[25,0]],[[53,0],[36,1],[6,1],[12,0],[10,1]],[[53,0],[58,0],[41,0]],[[20,1],[19,0],[5,0],[60,0]],[[13,0],[43,0],[45,0],[14,1],[35,0]],[[15,0],[33,0],[44,0]],[[1,0],[29,1],[51,1],[12,0]],[[54,0],[34,1],[26,1],[4,1],[37,1]],[[39,0],[16,1],[46,0]],[[15,0],[57,0],[61,0],[40,0]],[[58,0],[2,0],[14,1],[7,0],[12,0]],[[52,0],[5,0],[58,0]],[[38,0],[17,1],[43,0],[37,1]],[[28,0],[60,0],[30,0],[42,1],[50,0]]]},
+{"clauses":[[[42,1],[55,1],[24,0]],[[36,0],[1,1],[10,1],[62,0]],[[45,0],[34,1],[31,1],[13,1],[25,0]],[[60,0],[48,1],[31,1]],[[34,1],[61,1],[47,0],[27,0]],[[20,0],[1,1],[49,1],[33,0],[5,0]],[[55,1],[43,1],[17,1]],[[11,1],[53,0],[63,1],[31,1]],[[33,0],[38,1],[47,0],[50,0],[55,1]],[[44,0],[46,0],[3,0]],[[20,0],[50,0],[61,1],[46,0]],[[56,1],[39,0],[40,1],[22,0],[42,1]],[[9,0],[32,0],[29,1]],[[16,1],[28,1],[47,0],[29,1]],[[50,0],[47,0],[32,0],[12,0],[2,0]],[[27,0],[13,1],[46,0]],[[18,1],[59,0],[8,0],[53,0]],[[17,1],[41,0],[25,0],[58,0],[34,1]],[[53,0],[61,1],[34,1]],[[5,0],[14,0],[16,1],[13,1]],[[39,0],[35,0],[11,1],[53,0],[37,1]],[[14,0],[49,1],[13,1]],[[23,0],[30,0],[9,0],[34,1]],[[11,1],[60,0],[17,1],[43,1],[50,0]]]},
+{"clauses":[[[22,0],[58,1],[28,1]],[[19,1],[31,0],[8,1],[15,1]],[[20,1],[16,0],[3,0],[35,1],[45,0]],[[58,1],[12,1],[4,1]],[[62,0],[38,0],[32,1],[39,1]],[[15,1],[30,0],[2,0],[55,1],[10,1]],[[1,1],[9,0],[25,1]],[[11,1],[3,0],[60,1],[38,0]],[[4,1],[36,1],[40,0],[56,0],[12,1]],[[31,0],[44,0],[4,1]],[[37,1],[46,0],[34,1],[39,1]],[[12,1],[9,0],[4,1],[35,1],[30,0]],[[25,1],[23,1],[37,1]],[[13,0],[50,0],[33,1],[44,0]],[[58,1],[50,0],[29,1],[10,1],[34,1]],[[11,1],[25,1],[62,0]],[[49,1],[52,1],[3,0],[51,0]],[[63,0],[47,0],[23,1],[31,0],[3,0]],[[43,1],[21,0],[58,1]],[[34,1],[35,1],[50,0],[20,1]],[[4,1],[7,1],[34,1],[61,1],[40,0]],[[28,1],[31,0],[7,1]],[[42,1],[39,1],[32,1],[58,1]],[[61,1],[3,0],[43,1],[51,0],[27,0]]]},
+{"clauses":[[[3,1],[62,0],[31,0]],[[2,0],[61,1],[6,0],[31,0]],[[58,0],[62,0],[39,1],[2,0],[55,1]],[[39,1],[41,0],[27,0]],[[14,1],[17,0],[51,1],[9,1]],[[59,1],[12,1],[35,0],[41,0],[28,1]],[[23,1],[0,0],[38,0]],[[33,1],[7,1],[26,1],[44,0]],[[34,1],[25,1],[29,1],[57,1],[44,0]],[[15,1],[43,0],[6,0]],[[54,1],[42,1],[6,0],[33,1]],[[32,1],[42,1],[31,0],[47,1],[18,0]],[[40,1],[14,1],[46,1]],[[11,1],[9,1],[19,1],[59,1]],[[1,0],[52,1],[4,1],[26,1],[8,1]],[[2,0],[58,0],[37,1]],[[15,1],[16,0],[45,1],[63,0]],[[50,0],[46,1],[53,1],[21,1],[36,0]],[[28,1],[18,0],[24,0]],[[9,1],[48,0],[54,1],[23,1]],[[2,0],[37,1],[3,1],[16,0],[22,1]],[[2,0],[8,1],[50,0]],[[56,1],[55,1],[4,1],[29,1]],[[41,0],[61,1],[54,1],[44,0],[51,1]]]},
+{"clauses":[[[47,1],[1,1],[34,1]],[[50,0],[26,1],[4,0],[47,1]],[[32,0],[44,1],[12,0],[17,0],[23,0]],[[53,1],[3,1],[14,0]],[[55,1],[2,0],[63,1],[4,0]],[[24,0],[57,1],[4,0],[26,1],[47,1]],[[45,1],[56,0],[52,0]],[[54,1],[12,0],[55,1],[50,0]],[[63,1],[13,0],[18,1],[58,0],[12,0]],[[0,0],[42,0],[8,1]],[[8,1],[37,1],[42,0],[26,1]],[[51,1],[12,0],[59,1],[6,1],[55,1]],[[5,1],[54,1],[8,1]],[[32,0],[5,1],[11,1],[8,1]],[[55,1],[22,1],[23,0],[6,1],[34,1]],[[42,0],[48,0],[32,0]],[[47,1],[38,1],[59,1],[48,0]],[[29,1],[59,1],[19,0],[26,1],[25,0]],[[32,0],[6,1],[60,0]],[[37,1],[11,1],[9,1],[60,0]],[[47,1],[6,1],[0,0],[61,0],[46,1]],[[28,1],[51,1],[5,1]],[[40,0],[3,1],[34,1],[26,1]],[[24,0],[61,0],[40,0],[45,1],[51,1]]]},
+{"clauses":[[[28,0],[4,1],[37,1]],[[33,0],[56,1],[2,0],[0,0]],[[7,1],[27,0],[48,1],[39,1],[44,1]],[[51,1],[30,1],[19,0]],[[31,0],[51,1],[11,1],[62,1]],[[53,1],[38,0],[37,1],[12,1],[1,0]],[[3,0],[47,1],[2,0]],[[12,1],[16,1],[21,1],[56,1]],[[29,1],[2,0],[7,1],[59,1],[43,0]],[[49,0],[41,0],[9,0]],[[25,0],[33,0],[14,0],[19,0]],[[7,1],[45,1],[22,1],[58,1],[60,0]],[[63,0],[5,0],[55,1]],[[55,1],[26,0],[15,1],[58,1]],[[40,1],[20,1],[4,1],[2,0],[25,0]],[[60,0],[48,1],[14,0]],[[31,0],[54,1],[47,1],[12,1]],[[2,0],[17,0],[15,1],[22,1],[46,1]],[[52,1],[48,1],[26,0]],[[31,0],[28,0],[33,0],[39,1]],[[60,0],[43,0],[6,1],[54,1],[31,0]],[[24,1],[25,0],[16,1]],[[0,0],[23,0],[7,1],[61,0]],[[26,0],[46,1],[52,1],[10,0],[56,1]]]},
+{"clauses":[[[9,0],[8,0],[40,0]],[[17,1],[22,1],[0,0],[16,1]],[[45,1],[9,0],[20,0],[62,1],[0,0]],[[48,1],[58,1],[24,0]],[[48,1],[8,0],[36,1],[22,1]],[[57,0],[18,1],[20,0],[6,0],[62,1]],[[20,0],[25,1],[39,1]],[[16,1],[34,1],[21,1],[50,0]],[[62,1],[59,1],[54,0],[60,1],[61,1]],[[11,1],[33,1],[40,0]],[[11,1],[43,0],[28,0],[50,0]],[[12,1],[27,0],[15,1],[50,0],[20,0]],[[47,0],[22,1],[52,1]],[[7,0],[3,1],[13,0],[41,1]],[[41,1],[23,1],[60,1],[58,1],[16,1]],[[2,0],[34,1],[9,0]],[[8,0],[1,0],[45,1],[24,0]],[[50,0],[46,1],[59,1],[8,0],[15,1]],[[5,1],[19,1],[60,1]],[[33,1],[35,0],[16,1],[51,0]],[[47,0],[6,0],[9,0],[8,0],[56,0]],[[24,0],[31,0],[16,1]],[[10,0],[42,0],[9,0],[28,0]],[[30,1],[20,0],[54,0],[62,1],[13,0]]]},
+{"clauses":[[[53,1],[11,1],[43,1]],[[0,0],[51,0],[62,1],[32,0]],[[20,1],[55,1],[57,1],[21,1],[46,1]],[[21,1],[61,1],[12,0]],[[48,0],[21,1],[34,1],[51,0]],[[47,0],[1,1],[39,0],[48,0],[38,0]],[[47,0],[30,1],[55,1]],[[25,1],[15,1],[4,0],[43,1]],[[49,1],[62,1],[43,1],[18,0],[39,0]],[[13,1],[60,1],[24,1]],[[22,1],[5,1],[46,1],[49,1]],[[14,0],[32,0],[35,1],[37,1],[43,1]],[[16,1],[0,0],[36,0]],[[27,0],[57,1],[30,1],[63,1]],[[13,1],[0,0],[2,0],[57,1],[20,1]],[[17,1],[12,0],[46,1]],[[44,1],[41,1],[14,0],[13,1]],[[58,0],[16,1],[11,1],[15,1],[22,1]],[[5,1],[8,0],[2,0]],[[43,1],[54,0],[41,1],[52,0]],[[6,1],[55,1],[42,1],[54,0],[61,1]],[[58,0],[41,1],[60,1]],[[17,1],[37,1],[62,1],[63,1]],[[48,0],[52,0],[20,1],[29,0],[47,0]]]},
+{"clauses":[[[34,1],[14,0],[46,1]],[[47,0],[17,1],[60,1],[48,0]],[[58,1],[37,1],[29,0],[44,1],[42,1]],[[44,1],[49,1],[35,1]],[[40,0],[25,0],[6,0],[46,1]],[[46,1],[12,1],[8,0],[33,0],[57,1]],[[5,0],[22,1],[43,0]],[[13,0],[29,0],[45,1],[10,1]],[[55,1],[32,1],[38,1],[63,0],[10,1]],[[2,0],[38,1],[14,0]],[[14,0],[19,0],[59,0],[62,1]],[[2,0],[18,0],[41,1],[44,1],[23,0]],[[53,1],[34,1],[24,0]],[[61,0],[59,0],[13,0],[8,0]],[[37,1],[2,0],[31,0],[10,1],[61,0]],[[34,1],[40,0],[32,1]],[[34,1],[42,1],[10,1],[41,1]],[[43,0],[24,0],[20,0],[11,1],[47,0]],[[13,0],[25,0],[61,0]],[[10,1],[59,0],[28,0],[21,1]],[[16,0],[36,1],[11,1],[49,1],[51,1]],[[15,1],[4,1],[33,0]],[[16,0],[42,1],[53,1],[26,1]],[[14,0],[20,0],[62,1],[49,1],[52,1]]]},
+{"clauses":[[[14,1],[18,1],[49,1]],[[31,0],[47,1],[58,1],[1,1]],[[32,1],[19,0],[2,0],[63,0],[41,1]],[[13,1],[8,1],[5,1]],[[1,1],[56,0],[58,1],[40,1]],[[41,1],[28,1],[19,0],[11,1],[27,0]],[[14,1],[57,0],[35,0]],[[34,1],[10,1],[15,1],[21,0]],[[20,1],[28,1],[0,0],[42,1],[51,1]],[[37,1],[16,0],[31,0]],[[15,1],[31,0],[55,1],[22,1]],[[52,1],[5,1],[56,0],[11,1],[4,0]],[[25,0],[33,1],[59,0]],[[17,1],[0,0],[23,0],[44,1]],[[4,0],[49,1],[7,0],[59,0],[2,0]],[[24,1],[43,0],[50,0]],[[9,1],[3,0],[37,1],[41,1]],[[7,0],[27,0],[9,1],[37,1],[10,1]],[[39,1],[42,1],[61,0]],[[48,1],[40,1],[53,1],[17,1]],[[44,1],[45,1],[32,1],[40,1],[30,0]],[[13,1],[34,1],[27,0]],[[2,0],[56,0],[11,1],[3,0]],[[63,0],[36,1],[50,0],[53,1],[30,0]]]},
+{"clauses":[[[59,0],[21,0],[53,1]],[[14,0],[12,0],[56,1],[17,1]],[[7,1],[1,1],[38,0],[25,1],[19,1]],[[39,0],[40,0],[45,0]],[[33,1],[42,0],[41,1],[5,0]],[[35,1],[6,0],[9,0],[10,1],[5,0]],[[30,0],[49,0],[5,0]],[[7,1],[56,1],[38,0],[40,0]],[[21,0],[50,0],[9,0],[17,1],[1,1]],[[10,1],[36,0],[35,1]],[[18,1],[49,0],[11,1],[3,1]],[[48,0],[41,1],[21,0],[33,1],[5,0]],[[63,1],[19,1],[16,0]],[[41,1],[56,1],[40,0],[50,0]],[[39,0],[52,0],[7,1],[3,1],[4,0]],[[57,0],[35,1],[7,1]],[[55,1],[3,1],[40,0],[60,0]],[[33,1],[40,0],[54,1],[8,1],[26,0]],[[7,1],[53,1],[24,0]],[[49,0],[37,1],[5,0],[59,0]],[[26,0],[62,1],[13,0],[41,1],[14,0]],[[0,0],[56,1],[53,1]],[[11,1],[14,0],[22,0],[8,1]],[[50,0],[63,1],[22,0],[51,0],[53,1]]]},
+{"clauses":[[[39,0],[24,0],[56,0]],[[62,1],[42,0],[54,1],[33,0]],[[45,0],[47,1],[10,0],[48,0],[40,1]],[[36,1],[4,1],[18,1]],[[61,1],[18,1],[26,1],[17,0]],[[29,0],[34,1],[54,1],[43,0],[48,0]],[[7,1],[61,1],[21,0]],[[14,0],[43,0],[5,1],[27,0]],[[16,1],[61,1],[6,1],[2,0],[41,1]],[[20,1],[34,1],[2,0]],[[6,1],[39,0],[41,1],[61,1]],[[55,1],[60,1],[17,0],[52,0],[35,0]],[[7,1],[49,0],[53,1]],[[63,0],[36,1],[54,1],[59,0]],[[10,0],[21,0],[1,0],[55,1],[3,0]],[[55,1],[3,0],[19,0]],[[7,1],[53,1],[28,1],[39,0]],[[37,1],[39,0],[6,1],[16,1],[4,1]],[[3,0],[6,1],[36,1]],[[27,0],[25,1],[13,1],[63,0]],[[43,0],[46,1],[38,1],[59,0],[25,1]],[[18,1],[36,1],[8,1]],[[60,1],[27,0],[52,0],[6,1]],[[32,1],[63,0],[9,0],[52,0],[53,1]]]},
+{"clauses":[[[20,0],[28,1],[59,0]],[[45,0],[8,1],[52,1],[49,0]],[[20,0],[29,0],[47,0],[6,0],[61,1]],[[34,1],[31,0],[55,1]],[[26,1],[59,0],[11,1],[29,0]],[[24,1],[63,0],[36,0],[12,1],[40,0]],[[3,0],[29,0],[52,1]],[[34,1],[36,0],[47,0],[33,0]],[[46,1],[50,1],[59,0],[4,0],[9,0]],[[5,0],[33,0],[21,0]],[[19,0],[2,0],[11,1],[34,1]],[[17,0],[24,1],[29,0],[40,0],[50,1]],[[63,0],[58,1],[51,1]],[[22,0],[5,0],[2,0],[12,1]],[[39,1],[62,1],[53,0],[35,0],[38,0]],[[15,1],[36,0],[38,0]],[[46,1],[24,1],[37,1],[20,0]],[[46,1],[4,0],[5,0],[1,1],[18,0]],[[51,1],[24,1],[16,1]],[[45,0],[32,1],[36,0],[24,1]],[[15,1],[34,1],[41,1],[49,0],[44,0]],[[16,1],[27,0],[44,0]],[[39,1],[18,0],[3,0],[15,1]],[[0,0],[59,0],[53,0],[54,1],[14,1]]]},
+{"clauses":[[[0,0],[31,1],[62,1]],[[28,1],[37,1],[50,1],[2,0]],[[58,0],[11,1],[19,1],[29,0],[18,0]],[[32,0],[59,1],[28,1]],[[54,0],[35,1],[60,0],[41,1]],[[18,0],[28,1],[17,0],[45,0],[26,0]],[[21,0],[51,1],[44,0]],[[48,1],[57,1],[51,1],[0,0]],[[39,0],[12,0],[48,1],[5,1],[41,1]],[[54,0],[32,0],[23,0]],[[37,1],[61,0],[48,1],[28,1]],[[37,1],[58,0],[51,1],[41,1],[28,1]],[[1,0],[54,0],[2,0]],[[48,1],[44,0],[8,0],[21,0]],[[9,1],[15,1],[57,1],[59,1],[51,1]],[[3,1],[22,0],[27,0]],[[52,0],[5,1],[39,0],[20,1]],[[36,1],[2,0],[52,0],[58,0],[62,1]],[[32,0],[33,1],[11,1]],[[5,1],[2,0],[51,1],[9,1]],[[6,1],[48,1],[30,0],[22,0],[9,1]],[[6,1],[59,1],[45,0]],[[28,1],[52,0],[48,1],[0,0]],[[62,1],[0,0],[45,0],[54,0],[51,1]]]},
+{"clauses":[[[45,0],[34,1],[1,0]],[[12,0],[3,1],[48,0],[18,1]],[[32,1],[57,0],[56,1],[52,0],[38,0]],[[29,1],[22,0],[1,0]],[[18,1],[11,1],[45,0],[53,0]],[[13,0],[57,0],[62,1],[14,0],[12,0]],[[40,0],[9,1],[35,0]],[[62,1],[15,1],[56,1],[29,1]],[[45,0],[42,1],[27,0],[37,1],[6,0]],[[9,1],[38,0],[31,1]],[[25,1],[54,0],[57,0],[20,1]],[[21,0],[56,1],[27,0],[15,1],[54,0]],[[16,0],[17,0],[45,0]],[[11,1],[45,0],[3,1],[58,0]],[[36,0],[17,0],[11,1],[56,1],[49,1]],[[35,0],[5,1],[38,0]],[[5,1],[36,0],[32,1],[15,1]],[[35,0],[49,1],[58,0],[0,1],[48,0]],[[59,1],[46,1],[15,1]],[[63,0],[59,1],[22,0],[6,0]],[[46,1],[51,0],[17,0],[27,0],[4,1]],[[34,1],[32,1],[39,0]],[[0,1],[13,0],[14,0],[61,0]],[[45,0],[0,1],[32,1],[54,0],[24,1]]]},
+{"clauses":[[[25,1],[38,0],[4,0]],[[59,1],[33,0],[46,1],[34,1]],[[7,0],[40,1],[28,0],[10,0],[59,1]],[[27,0],[50,1],[38,0]],[[47,1],[52,1],[30,1],[0,1]],[[7,0],[22,0],[44,1],[47,1],[61,1]],[[58,1],[31,0],[27,0]],[[12,1],[36,1],[60,1],[59,1]],[[50,1],[7,0],[16,0],[27,0],[40,1]],[[23,1],[30,1],[26,1]],[[8,0],[52,1],[56,0],[14,1]],[[12,1],[61,1],[43,1],[2,0],[4,0]],[[32,1],[36,1],[19,0]],[[43,1],[26,1],[44,1],[51,0]],[[24,0],[20,0],[30,1],[53,0],[47,1]],[[3,0],[53,0],[50,1]],[[22,0],[3,0],[25,1],[11,1]],[[33,0],[32,1],[0,1],[62,1],[37,1]],[[55,1],[60,1],[50,1]],[[48,0],[42,1],[25,1],[19,0]],[[32,1],[50,1],[23,1],[49,1],[58,1]],[[58,1],[18,1],[19,0]],[[61,1],[13,1],[43,1],[58,1]],[[28,0],[0,1],[18,1],[55,1],[61,1]]]},
+{"clauses":[[[6,0],[41,0],[7,0]],[[43,0],[63,1],[44,1],[50,1]],[[45,0],[22,0],[0,1],[33,0],[16,1]],[[25,0],[13,0],[11,0]],[[11,0],[28,0],[15,1],[12,0]],[[2,0],[51,1],[25,0],[16,1],[47,1]],[[12,0],[53,0],[18,1]],[[25,0],[58,1],[0,1],[24,1]],[[56,1],[37,1],[4,0],[16,1],[8,0]],[[8,0],[7,0],[29,1]],[[28,0],[25,0],[48,1],[7,0]],[[32,0],[30,1],[6,0],[14,0],[57,0]],[[47,1],[27,0],[28,0]],[[40,0],[48,1],[30,1],[3,0]],[[31,1],[23,1],[48,1],[50,1],[44,1]],[[35,1],[37,1],[62,1]],[[38,1],[34,1],[18,1],[7,0]],[[32,0],[15,1],[7,0],[60,1],[27,0]],[[52,0],[11,0],[42,1]],[[38,1],[63,1],[44,1],[56,1]],[[13,0],[19,0],[31,1],[20,1],[62,1]],[[38,1],[46,1],[25,0]],[[9,0],[55,1],[11,0],[1,0]],[[5,1],[56,1],[55,1],[34,1],[32,0]]]},
+{"clauses":[[[51,1],[44,1],[10,1]],[[26,0],[28,0],[42,0],[3,1]],[[20,0],[4,1],[37,1],[56,0],[22,1]],[[41,0],[48,1],[39,0]],[[5,0],[0,1],[24,0],[60,0]],[[16,1],[7,0],[49,0],[33,1],[31,1]],[[11,0],[10,1],[39,0]],[[16,1],[5,0],[53,0],[62,1]],[[3,1],[57,1],[5,0],[9,0],[40,1]],[[56,0],[27,0],[30,1]],[[43,0],[44,1],[0,1],[51,1]],[[0,1],[34,1],[26,0],[45,0],[63,0]],[[18,0],[36,1],[38,0]],[[7,0],[17,1],[18,0],[38,0]],[[25,0],[2,0],[47,1],[42,0],[3,1]],[[20,0],[10,1],[55,1]],[[1,1],[11,0],[2,0],[30,1]],[[62,1],[13,1],[58,0],[16,1],[49,0]],[[25,0],[24,0],[27,0]],[[19,1],[63,0],[29,1],[58,0]],[[53,0],[15,1],[12,0],[43,0],[46,1]],[[41,0],[56,0],[30,1]],[[38,0],[39,0],[52,0],[58,0]],[[1,1],[55,1],[57,1],[7,0],[18,0]]]},
+{"clauses":[[[31,0],[48,0],[14,1]],[[9,1],[58,1],[40,1],[19,1]],[[58,1],[50,1],[9,1],[15,1],[57,1]],[[20,1],[4,0],[21,1]],[[4,0],[45,1],[49,0],[36,0]],[[55,1],[45,1],[52,1],[18,0],[49,0]],[[33,1],[1,1],[53,0]],[[37,1],[9,1],[19,1],[4,0]],[[33,1],[46,1],[58,1],[10,1],[7,1]],[[41,0],[26,0],[31,0]],[[60,0],[39,1],[36,0],[57,1]],[[7,1],[34,1],[61,0],[39,1],[33,1]],[[14,1],[10,1],[45,1]],[[35,1],[30,0],[3,0],[33,1]],[[46,1],[28,1],[20,1],[44,1],[40,1]],[[35,1],[4,0],[22,1]],[[7,1],[32,1],[4,0],[62,1]],[[29,1],[44,1],[19,1],[56,1],[6,0]],[[46,1],[39,1],[5,1]],[[13,0],[16,1],[39,1],[18,0]],[[2,0],[40,1],[22,1],[12,1],[58,1]],[[3,0],[8,1],[21,1]],[[11,0],[15,1],[50,1],[5,1]],[[49,0],[41,0],[1,1],[58,1],[55,1]]]},
+{"clauses":[[[54,0],[45,1],[2,1]],[[49,0],[60,1],[45,1],[14,0]],[[17,0],[39,0],[14,0],[10,0],[16,0]],[[42,0],[26,0],[9,1]],[[52,1],[20,0],[22,0],[31,1]],[[7,1],[6,0],[8,1],[41,0],[30,1]],[[34,0],[4,0],[10,0]],[[57,0],[31,1],[63,1],[24,0]],[[59,0],[37,1],[27,0],[23,0],[4,0]],[[8,1],[0,1],[56,1]],[[4,0],[56,1],[25,1],[35,1]],[[61,0],[15,1],[35,1],[12,0],[37,1]],[[13,0],[45,1],[24,0]],[[41,0],[48,1],[26,0],[49,0]],[[26,0],[7,1],[14,0],[62,1],[58,0]],[[8,1],[25,1],[63,1]],[[46,0],[32,0],[50,0],[26,0]],[[10,0],[37,1],[30,1],[11,0],[28,1]],[[14,0],[32,0],[33,1]],[[23,0],[44,0],[12,0],[57,0]],[[19,0],[21,1],[54,0],[62,1],[22,0]],[[13,0],[0,1],[57,0]],[[5,0],[53,0],[7,1],[59,0]],[[36,1],[11,0],[29,0],[5,0],[13,0]],[[13,0],[15,1],[28,1]],[[54,0],[45,1],[56,1],[1,1]]],"cap":10,"required":1,"exclude":"VL"},
+{"clauses":[[[58,0],[39,0],[0,1]],[[39,0],[35,0],[14,0],[51,1]],[[46,1],[18,0],[55,1],[56,0],[60,1]],[[28,0],[23,0],[38,0]],[[31,0],[28,0],[60,1],[41,0]],[[60,1],[33,0],[8,0],[57,1],[55,1]],[[12,0],[48,1],[20,0]],[[23,0],[27,1],[44,0],[4,1]],[[10,0],[17,1],[46,1],[50,0],[3,0]],[[35,0],[46,1],[29,1]],[[51,1],[54,0],[15,0],[33,0]],[[46,1],[44,0],[3,0],[14,0],[48,1]],[[55,1],[16,1],[7,0]],[[32,1],[18,0],[55,1],[21,0]],[[47,1],[45,0],[20,0],[6,0],[19,1]],[[16,1],[63,1],[33,0]],[[17,1],[37,0],[52,0],[42,1]],[[1,1],[17,1],[40,0],[24,0],[29,1]],[[26,0],[41,0],[35,0]],[[32,1],[51,1],[25,1],[31,0]],[[43,0],[14,0],[1,1],[58,0],[23,0]],[[31,0],[36,0],[35,0]],[[2,1],[19,1],[52,0],[20,0]],[[39,0],[18,0],[52,0],[46,1],[40,0]],[[38,0],[4,1],[51,1]],[[4,1],[62,0],[56,0],[43,0]]],"cap":11,"required":2,"exclude":"PFA"},
+{"clauses":[[[62,0],[32,1],[30,0]],[[11,0],[47,1],[24,1],[10,0]],[[62,0],[31,0],[38,1],[17,1],[40,0]],[[3,1],[49,1],[53,1]],[[3,1],[37,0],[61,1],[26,0]],[[59,0],[9,0],[43,1],[6,0],[62,0]],[[36,1],[37,0],[62,0]],[[57,0],[10,0],[60,1],[38,1]],[[55,0],[10,0],[48,1],[3,1],[20,1]],[[57,0],[45,1],[40,0]],[[38,1],[41,1],[57,0],[27,1]],[[55,0],[56,1],[19,1],[34,0],[58,0]],[[1,1],[18,1],[12,0]],[[5,1],[57,0],[4,1],[41,1]],[[13,1],[4,1],[25,1],[34,0],[58,0]],[[9,0],[11,0],[58,0]],[[52,1],[17,1],[8,0],[6,0]],[[12,0],[29,0],[40,0],[53,1],[55,0]],[[32,1],[5,1],[26,0]],[[17,1],[11,0],[36,1],[47,1]],[[30,0],[56,1],[0,0],[54,0],[48,1]],[[55,0],[37,0],[47,1]],[[36,1],[24,1],[28,0],[46,1]],[[56,1],[6,0],[48,1],[2,1],[24,1]],[[58,0],[45,1],[44,1]],[[58,0],[42,1],[11,0],[30,0]]],"cap":10,"required":1,"exclude":"CH"},
+{"clauses":[[[2,0],[26,1],[60,1]],[[20,1],[51,0],[15,0],[60,1]],[[38,0],[41,1],[7,0],[21,1],[52,1]],[[48,0],[61,0],[11,0]],[[43,1],[13,0],[16,0],[55,0]],[[21,1],[10,1],[29,0],[20,1],[42,1]],[[12,1],[52,1],[50,0]],[[32,0],[7,0],[15,0],[46,1]],[[59,0],[0,0],[33,0],[28,1],[34,1]],[[58,0],[22,1],[40,0]],[[25,0],[62,1],[49,0],[4,0]],[[9,1],[43,1],[35,1],[55,0],[13,0]],[[37,1],[59,0],[5,1]],[[6,1],[19,0],[30,1],[26,1]],[[37,1],[7,0],[3,0],[31,1],[52,1]],[[9,1],[19,0],[2,0]],[[49,0],[0,0],[62,1],[32,0]],[[63,1],[37,1],[28,1],[55,0],[2,0]],[[11,0],[32,0],[23,1]],[[28,1],[3,0],[42,1],[57,1]],[[28,1],[3,0],[25,0],[33,0],[7,0]],[[62,1],[44,1],[56,1]],[[42,1],[51,0],[9,1],[39,1]],[[39,1],[2,0],[36,0],[57,1],[1,0]],[[62,1],[49,0],[28,1]],[[20,1],[60,1],[40,0],[21,1]]],"cap":12,"required":2,"exclude":"measurable"},
+{"clauses":[[[7,1],[19,1],[58,0]],[[11,0],[27,0],[48,0],[33,1]],[[2,0],[21,0],[47,1],[3,1],[59,0]],[[63,0],[28,1],[8,0]],[[34,0],[19,1],[53,1],[35,0]],[[20,1],[47,1],[12,1],[14,0],[35,0]],[[24,1],[26,1],[4,0]],[[0,1],[2,0],[20,1],[21,0]],[[32,1],[17,1],[9,1],[57,0],[8,0]],[[2,0],[32,1],[51,0]],[[34,0],[11,0],[21,0],[56,0]],[[14,0],[56,0],[31,1],[13,1],[27,0]],[[55,1],[15,0],[53,1]],[[55,1],[0,1],[33,1],[3,1]],[[47,1],[33,1],[1,0],[37,1],[6,1]],[[13,1],[44,0],[58,0]],[[23,0],[6,1],[8,0],[47,1]],[[54,1],[3,1],[50,1],[28,1],[6,1]],[[15,0],[31,1],[32,1]],[[42,1],[29,1],[54,1],[9,1]],[[15,0],[10,1],[39,0],[58,0],[1,0]],[[25,0],[11,0],[33,1]],[[10,1],[37,1],[3,1],[59,0]],[[50,1],[33,1],[12,1],[1,0],[2,0]],[[63,0],[35,0],[39,0]],[[10,1],[60,1],[61,1],[38,1]],[[30,1],[60,1],[35,0],[24,1],[44,0]],[[34,0],[4,0],[7,1]]],"cap":11,"required":1,"exclude":"VL"},
+{"clauses":[[[11,1],[12,1],[56,1]],[[2,0],[3,0],[17,1],[6,1]],[[31,0],[0,1],[23,0],[50,1],[16,1]],[[11,1],[9,0],[20,0]],[[56,1],[58,0],[30,0],[55,0]],[[50,1],[9,0],[13,0],[0,1],[49,1]],[[7,1],[41,0],[21,1]],[[13,0],[37,1],[33,0],[26,1]],[[18,1],[38,0],[16,1],[53,1],[33,0]],[[6,1],[15,1],[29,0]],[[60,1],[44,0],[0,1],[25,0]],[[39,0],[19,1],[56,1],[63,0],[34,1]],[[58,0],[48,0],[42,1]],[[58,0],[47,1],[39,0],[5,1]],[[30,0],[58,0],[0,1],[43,1],[23,0]],[[18,1],[5,1],[50,1]],[[61,0],[11,1],[18,1],[62,0]],[[45,1],[33,0],[38,0],[27,1],[21,1]],[[28,1],[52,1],[32,1]],[[60,1],[31,0],[40,0],[41,0]],[[36,0],[56,1],[12,1],[27,1],[34,1]],[[42,1],[24,1],[22,0]],[[29,0],[32,1],[19,1],[44,0]],[[60,1],[26,1],[22,0],[31,0],[11,1]],[[62,0],[8,0],[30,0]],[[57,1],[36,0],[63,0],[40,0]],[[42,1],[49,1],[18,1],[7,1],[28,1]],[[27,1],[2,0],[11,1]]],"cap":12,"required":2,"exclude":"PFA"},
+{"clauses":[[[15,0],[6,0],[54,0]],[[56,0],[43,1],[50,0],[42,0]],[[59,0],[44,1],[63,0],[32,0],[36,0]],[[23,0],[54,0],[32,0]],[[14,0],[34,1],[6,0],[10,1]],[[15,0],[34,1],[14,0],[50,0],[63,0]],[[53,1],[55,0],[37,0]],[[27,1],[7,1],[46,1],[31,0]],[[5,1],[60,1],[27,1],[39,1],[33,1]],[[1,1],[44,1],[23,0]],[[46,1],[4,1],[8,1],[36,0]],[[21,0],[7,1],[34,1],[35,1],[13,0]],[[36,0],[42,0],[29,0]],[[52,0],[61,1],[12,0],[26,0]],[[26,0],[52,0],[63,0],[49,0],[41,0]],[[23,0],[30,1],[42,0]],[[35,1],[17,1],[28,0],[13,0]],[[35,1],[0,1],[25,1],[27,1],[41,0]],[[8,1],[32,0],[14,0]],[[32,0],[26,0],[8,1],[58,0]],[[37,0],[48,0],[60,1],[3,1],[11,1]],[[47,1],[26,0],[34,1]],[[30,1],[7,1],[19,0],[32,0]],[[61,1],[20,0],[46,1],[40,0],[12,0]],[[1,1],[34,1],[49,0]],[[25,1],[63,0],[13,0],[33,1]],[[22,0],[50,0],[61,1],[12,0],[15,0]],[[44,1],[8,1],[30,1]]],"cap":11,"required":1,"exclude":"CH"},
+{"clauses":[[[19,1],[63,0],[52,1]],[[47,1],[18,0],[19,1],[15,1]],[[23,1],[39,1],[14,0],[57,1],[35,1]],[[34,0],[43,0],[36,1]],[[10,0],[46,1],[29,1],[45,1]],[[60,1],[15,1],[35,1],[14,0],[36,1]],[[5,1],[53,1],[40,0]],[[42,0],[60,1],[37,0],[55,1]],[[17,1],[36,1],[63,0],[13,1],[33,1]],[[18,0],[9,1],[32,1]],[[27,0],[16,0],[47,1],[4,1]],[[59,0],[12,0],[7,0],[56,0],[15,1]],[[36,1],[15,1],[46,1]],[[11,1],[48,0],[47,1],[22,1]],[[46,1],[61,0],[55,1],[59,0],[28,0]],[[55,1],[35,1],[9,1]],[[23,1],[39,1],[28,0],[26,0]],[[30,1],[12,0],[26,0],[50,1],[54,1]],[[28,0],[32,1],[33,1]],[[33,1],[12,0],[40,0],[15,1]],[[19,1],[21,0],[29,1],[35,1],[13,1]],[[51,1],[1,1],[2,1]],[[21,0],[50,1],[15,1],[18,0]],[[13,1],[42,0],[27,0],[30,1],[59,0]],[[19,1],[10,0],[23,1]],[[52,1],[2,1],[33,1],[59,0]],[[7,0],[13,1],[8,1],[60,1],[16,0]],[[9,1],[56,0],[13,1]]],"cap":12,"required":2,"exclude":"measurable"},
+{"clauses":[[[23,1],[57,0],[50,1]],[[37,0],[58,0],[51,1],[52,0]],[[51,1],[3,1],[15,1],[61,1],[14,1]],[[47,1],[15,1],[55,1]],[[58,0],[49,0],[23,1],[48,0]],[[10,0],[22,1],[17,1],[21,1],[28,1]],[[19,1],[5,1],[54,1]],[[12,1],[9,1],[42,0],[41,1]],[[39,1],[45,0],[22,1],[57,0],[0,0]],[[56,1],[37,0],[12,1]],[[17,1],[50,1],[24,0],[57,0]],[[51,1],[47,1],[55,1],[43,0],[35,0]],[[57,0],[30,0],[2,1]],[[40,0],[25,1],[21,1],[5,1]],[[18,1],[39,1],[60,1],[61,1],[13,0]],[[32,1],[16,1],[27,0]],[[46,0],[29,1],[49,0],[43,0]],[[17,1],[60,1],[0,0],[26,0],[1,0]],[[3,1],[48,0],[31,1]],[[51,1],[35,0],[63,1],[7,0]],[[37,0],[1,0],[57,0],[62,1],[4,0]],[[30,0],[0,0],[54,1]],[[21,1],[16,1],[1,0],[0,0]],[[28,1],[6,0],[52,0],[56,1],[39,1]],[[58,0],[57,0],[1,0]],[[5,1],[27,0],[4,0],[31,1]],[[4,0],[54,1],[27,0],[3,1],[23,1]],[[10,0],[32,1],[51,1]],[[15,1],[44,0],[27,0],[4,0]],[[8,1],[15,1],[33,0],[58,0],[59,0]]],"cap":11,"required":1,"exclude":"VL"},
+{"clauses":[[[28,1],[50,0],[48,0]],[[28,1],[34,0],[20,0],[25,0]],[[16,1],[46,0],[55,0],[43,1],[35,0]],[[58,0],[59,0],[2,1]],[[17,1],[25,0],[63,1],[4,0]],[[40,1],[48,0],[18,0],[7,1],[42,0]],[[1,0],[33,1],[21,0]],[[3,0],[47,1],[22,0],[48,0]],[[27,1],[60,1],[54,0],[46,0],[38,1]],[[32,0],[30,1],[2,1]],[[7,1],[3,0],[9,0],[31,0]],[[4,0],[34,0],[35,0],[33,1],[15,0]],[[13,1],[36,1],[24,1]],[[52,0],[34,0],[39,0],[58,0]],[[26,1],[14,0],[33,1],[58,0],[3,0]],[[31,0],[37,1],[41,1]],[[19,0],[20,0],[35,0],[59,0]],[[58,0],[8,1],[26,1],[51,1],[25,0]],[[16,1],[4,0],[31,0]],[[5,1],[36,1],[49,1],[39,0]],[[58,0],[47,1],[29,0],[30,1],[37,1]],[[48,0],[13,1],[43,1]],[[39,0],[11,1],[17,1],[50,0]],[[39,0],[0,1],[62,0],[22,0],[48,0]],[[57,1],[30,1],[55,0]],[[52,0],[3,0],[6,0],[29,0]],[[14,0],[37,1],[41,1],[62,0],[49,1]],[[4,0],[55,0],[45,1]],[[16,1],[59,0],[50,0],[2,1]],[[61,1],[38,1],[60,1],[24,1],[58,0]]],"cap":12,"required":2,"exclude":"PFA"},
+{"clauses":[[[32,1],[43,0],[47,1]],[[19,1],[10,0],[53,0],[61,0]],[[44,1],[26,1],[31,0],[56,0],[6,1]],[[40,1],[14,0],[39,0]],[[1,1],[39,0],[23,0],[5,1]],[[10,0],[19,1],[56,0],[57,0],[48,0]],[[47,1],[37,1],[17,1]],[[17,1],[35,1],[53,0],[13,1]],[[17,1],[63,1],[5,1],[18,0],[4,1]],[[30,1],[1,1],[52,1]],[[33,0],[39,0],[15,1],[16,0]],[[23,0],[12,1],[51,0],[56,0],[14,0]],[[18,0],[39,0],[28,1]],[[53,0],[30,1],[48,0],[11,0]],[[27,1],[57,0],[9,1],[49,1],[42,0]],[[2,0],[11,0],[58,0]],[[40,1],[5,1],[10,0],[63,1]],[[57,0],[38,0],[25,0],[30,1],[29,1]],[[25,0],[31,0],[24,1]],[[38,0],[35,1],[6,1],[16,0]],[[28,1],[2,0],[63,1],[5,1],[1,1]],[[27,1],[32,1],[58,0]],[[6,1],[33,0],[35,1],[50,1]],[[57,0],[8,1],[52,1],[55,1],[3,1]],[[46,0],[35,1],[43,0]],[[8,1],[27,1],[23,0],[19,1]],[[55,1],[56,0],[12,1],[62,0],[14,0]],[[40,1],[17,1],[10,0]],[[10,0],[1,1],[50,1],[62,0]],[[22,0],[55,1],[56,0],[41,1],[4,1]]],"cap":11,"required":1,"exclude":"CH"},
+{"clauses":[[[36,1],[37,0],[45,1]],[[9,1],[50,0],[22,0],[34,0]],[[8,1],[5,1],[7,1],[13,0],[18,1]],[[20,0],[25,0],[61,1]],[[40,1],[16,0],[42,1],[35,0]],[[36,1],[21,0],[42,1],[7,1],[30,0]],[[62,1],[54,1],[30,0]],[[51,0],[49,0],[58,0],[63,0]],[[39,1],[8,1],[28,0],[62,1],[31,1]],[[42,1],[59,0],[60,1]],[[38,1],[56,1],[47,1],[26,1]],[[63,0],[11,0],[54,1],[23,0],[35,0]],[[56,1],[12,0],[25,0]],[[22,0],[3,0],[5,1],[7,1]],[[20,0],[55,1],[15,0],[3,0],[47,1]],[[27,0],[4,1],[32,1]],[[46,1],[15,0],[25,0],[54,1]],[[23,0],[26,1],[24,1],[45,1],[42,1]],[[45,1],[31,1],[42,1]],[[39,1],[22,0],[38,1],[37,0]],[[10,0],[38,1],[32,1],[19,1],[40,1]],[[21,0],[12,0],[1,1]],[[48,0],[20,0],[60,1],[51,0]],[[18,1],[17,1],[2,0],[54,1],[41,0]],[[36,1],[18,1],[19,1]],[[9,1],[25,0],[33,1],[2,0]],[[5,1],[51,0],[39,1],[56,1],[36,1]],[[35,0],[19,1],[25,0]],[[34,0],[63,0],[39,1],[22,0]],[[49,0],[21,0],[54,1],[47,1],[56,1]]],"cap":11,"required":2,"exclude":"measurable"},
+{"clauses":[[[40,1],[30,1],[43,1]],[[0,0],[25,1],[55,0],[7,0]],[[36,1],[49,1],[47,1],[55,0],[34,0]],[[30,1],[1,1],[37,0]],[[19,0],[16,1],[56,0],[62,1]],[[0,0],[62,1],[22,1],[28,0],[13,1]],[[12,0],[6,1],[43,1]],[[22,1],[62,1],[0,0],[49,1]],[[60,1],[17,1],[52,1],[43,1],[62,1]],[[16,1],[24,1],[54,1]],[[24,1],[15,0],[55,0],[36,1]],[[46,1],[63,0],[33,0],[59,0],[14,0]],[[35,0],[7,0],[12,0]],[[16,1],[17,1],[39,1],[26,0]],[[3,1],[14,0],[54,1],[21,0],[52,1]],[[52,1],[60,1],[6,1]],[[52,1],[25,1],[40,1],[45,0]],[[53,0],[13,1],[24,1],[60,1],[55,0]],[[1,1],[31,1],[60,1]],[[40,1],[8,0],[5,1],[59,0]],[[56,0],[11,0],[1,1],[7,0],[36,1]],[[53,0],[10,1],[31,1]],[[59,0],[0,0],[6,1],[7,0]],[[44,0],[28,0],[47,1],[12,0],[53,0]],[[14,0],[27,0],[0,0]],[[59,0],[11,0],[23,1],[42,1]],[[48,0],[19,0],[46,1],[1,1],[50,0]],[[59,0],[30,1],[20,1]],[[40,1],[57,0],[61,0],[29,0]],[[46,1],[11,0],[52,1],[44,0],[36,1]],[[19,0],[57,0],[11,0]],[[6,1],[32,0],[41,0],[29,0]]],"cap":11,"required":1,"exclude":"VL"},
+{"clauses":[[[44,1],[24,0],[41,0]],[[54,1],[1,0],[23,1],[44,1]],[[1,0],[28,1],[23,1],[37,0],[55,1]],[[41,0],[45,1],[48,0]],[[42,1],[56,0],[32,1],[17,1]],[[30,1],[23,1],[13,0],[36,0],[60,0]],[[26,0],[22,1],[57,1]],[[56,0],[11,0],[5,1],[35,1]],[[18,1],[26,0],[11,0],[23,1],[30,1]],[[54,1],[52,0],[49,0]],[[9,0],[39,0],[63,0],[47,1]],[[28,1],[51,0],[11,0],[31,0],[57,1]],[[13,0],[1,0],[62,1]],[[10,1],[31,0],[12,1],[48,0]],[[63,0],[7,0],[52,0],[26,0],[39,0]],[[56,0],[14,0],[52,0]],[[44,1],[58,0],[35,1],[55,1]],[[35,1],[20,1],[0,0],[23,1],[11,0]],[[4,0],[21,1],[31,0]],[[15,1],[42,1],[58,0],[37,0]],[[16,0],[37,0],[47,1],[34,1],[39,0]],[[54,1],[3,0],[63,0]],[[49,0],[54,1],[15,1],[55,1]],[[18,1],[37,0],[38,1],[13,0],[21,1]],[[51,0],[17,1],[47,1]],[[35,1],[13,0],[22,1],[52,0]],[[31,0],[33,1],[41,0],[28,1],[44,1]],[[18,1],[25,1],[21,1]],[[55,1],[17,1],[59,0],[18,1]],[[6,0],[38,1],[18,1],[51,0],[57,1]],[[32,1],[56,0],[42,1]],[[56,0],[45,1],[57,1],[63,0]]],"cap":11,"required":2,"exclude":"PFA"},
+{"clauses":[[[48,0],[17,1],[39,0]],[[45,0],[41,1],[56,1],[16,0]],[[29,1],[8,0],[63,0],[19,1],[12,1]],[[53,0],[26,0],[60,0]],[[0,1],[31,0],[9,1],[36,1]],[[59,0],[49,1],[25,1],[63,0],[50,0]],[[42,1],[40,1],[38,0]],[[6,0],[27,1],[24,0],[11,1]],[[22,0],[39,0],[35,1],[3,1],[62,0]],[[27,1],[17,1],[43,0]],[[59,0],[62,0],[7,0],[58,0]],[[11,1],[39,0],[54,0],[3,1],[35,1]],[[56,1],[59,0],[49,1]],[[4,1],[45,0],[49,1],[5,0]],[[59,0],[1,0],[51,1],[32,1],[57,1]],[[61,0],[39,0],[44,1]],[[18,1],[63,0],[45,0],[6,0]],[[26,0],[50,0],[52,1],[23,0],[25,1]],[[17,1],[42,1],[31,0]],[[33,1],[43,0],[44,1],[4,1]],[[38,0],[19,1],[20,0],[3,1],[8,0]],[[7,0],[16,0],[52,1]],[[4,1],[49,1],[31,0],[41,1]],[[29,1],[31,0],[48,0],[42,1],[30,0]],[[50,0],[25,1],[8,0]],[[30,0],[11,1],[14,1],[20,0]],[[61,0],[14,1],[47,1],[36,1],[55,1]],[[39,0],[41,1],[20,0]],[[23,0],[5,0],[40,1],[57,1]],[[7,0],[29,1],[1,0],[49,1],[63,0]],[[19,1],[13,1],[0,1]],[[54,0],[15,0],[43,0],[30,0]]],"cap":15,"required":1,"exclude":"CH"},
+{"clauses":[[[53,1],[10,1],[37,1]],[[36,0],[17,1],[25,0],[53,1]],[[57,0],[51,1],[39,0],[2,1],[33,0]],[[1,1],[7,1],[22,0]],[[7,1],[49,1],[56,0],[25,0]],[[11,1],[26,1],[49,1],[1,1],[25,0]],[[54,0],[20,0],[61,1]],[[38,1],[16,1],[8,0],[61,1]],[[44,0],[58,0],[48,0],[29,0],[1,1]],[[46,1],[38,1],[45,1]],[[21,1],[14,0],[5,0],[58,0]],[[27,0],[32,0],[38,1],[14,0],[34,1]],[[53,1],[35,0],[62,0]],[[59,0],[21,1],[27,0],[55,0]],[[59,0],[49,1],[38,1],[11,1],[2,1]],[[0,1],[37,1],[56,0]],[[5,0],[55,0],[21,1],[17,1]],[[16,1],[39,0],[22,0],[40,1],[30,1]],[[62,0],[31,1],[51,1]],[[45,1],[31,1],[36,0],[60,0]],[[1,1],[56,0],[36,0],[41,1],[24,0]],[[29,0],[41,1],[22,0]],[[44,0],[47,1],[26,1],[39,0]],[[24,0],[58,0],[8,0],[39,0],[48,0]],[[62,0],[13,1],[51,1]],[[16,1],[18,0],[7,1],[60,0]],[[61,1],[31,1],[18,0],[33,0],[0,1]],[[14,0],[24,0],[20,0]],[[0,1],[55,0],[60,0],[53,1]],[[27,0],[15,0],[47,1],[4,1],[7,1]],[[33,0],[23,0],[52,1]],[[49,1],[30,1],[61,1],[3,0]]],"cap":13,"required":2,"exclude":"measurable"},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":55,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":53,"noChoice":false},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":51,"noChoice":true},
+{"target":58,"noChoice":false,"ban":0,"high":72,"minCritical":1},
+{"target":58,"noChoice":false,"ban":1,"high":72,"minCritical":1},
+{"target":58,"noChoice":false,"ban":2,"high":72,"minCritical":1},
+{"target":57,"noChoice":false,"ban":3,"high":71,"minCritical":1},
+{"target":57,"noChoice":false,"ban":4,"high":71,"minCritical":1},
+{"target":57,"noChoice":false,"ban":5,"high":71,"minCritical":1},
+{"target":61,"noChoice":false,"ban":6,"high":71,"minCritical":1},
+{"target":59,"noChoice":false,"ban":7,"high":71,"minCritical":1},
+{"target":56,"noChoice":true,"ban":0,"high":73,"minCritical":4},
+{"target":56,"noChoice":true,"ban":1,"high":73,"minCritical":4},
+{"target":56,"noChoice":true,"ban":2,"high":73,"minCritical":4},
+{"target":56,"noChoice":true,"ban":3,"high":73,"minCritical":4},
+{"target":56,"noChoice":true,"ban":4,"high":73,"minCritical":4},
+{"target":54,"noChoice":true,"ban":5,"high":72,"minCritical":4},
+{"target":59,"noChoice":true,"ban":6,"high":72,"minCritical":4},
+{"target":56,"noChoice":true,"ban":7,"high":72,"minCritical":4},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":1},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":2},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":3},
+{"target":2,"pool":["MA","diamond","highlife","measurable","natural","ternary"],"count":1},
+{"target":3,"pool":["CH","MA","diamond","fixed","notCH","ternary"],"count":2},
+{"target":2,"pool":["CH","VL","diamond","highlife","measurable","natural"],"count":1},
+{"target":3,"pool":["MA","diamond","measurable","natural","notCH","ternary"],"count":2},
+{"target":2,"pool":["VL","diamond","fixed","measurable","natural","notCH"],"count":1},
+{"target":3,"pool":["MA","VL","diamond","fixed","measurable","ternary"],"count":2},
+{"target":2,"pool":["MA","VL","diamond","fixed","highlife","notCH"],"count":1},
+{"target":3,"pool":["CH","MA","diamond","fixed","measurable","natural"],"count":2},
+{"target":2,"pool":["MA","diamond","highlife","natural","notCH","ternary"],"count":1},
+{"target":3,"pool":["MA","VL","fixed","natural","notCH","ternary"],"count":2},
+{"target":2,"pool":["CH","VL","diamond","highlife","notCH","ternary"],"count":1},
+{"target":3,"pool":["CH","VL","diamond","measurable","notCH","ternary"],"count":2},
+{"target":2,"pool":["VL","diamond","fixed","highlife","measurable","natural"],"count":1},
+{"target":3,"pool":["CH","MA","VL","diamond","fixed","ternary"],"count":2},
+{"target":2,"pool":["CH","VL","fixed","highlife","natural","notCH"],"count":1},
+{"target":3,"pool":["CH","MA","VL","highlife","measurable","notCH"],"count":2}
+];
+// Pure rule checks shared with the late-math engine in index.html.
+const Hydra=(()=>{
+  const clone=t=>t.map(clone), key=t=>'('+t.map(key).sort().join('')+')';
+  const canonical=t=>t.map(canonical).sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0;});
+  function size(t){let n=1;for(const c of t)n+=size(c);return n;}
+  function validate(t,max=512){
+    let n=0;function walk(a,d){if(!Array.isArray(a)||d>48||++n>max)throw Error('九头蛇超出节点预算');for(const c of a)walk(c,d+1);}
+    walk(t,0);return t;
+  }
+  function heads(t,p=[],a=[]){for(let i=0;i<t.length;i++){const q=p.concat(i);if(!t[i].length)a.push(q);else heads(t[i],q,a);}return a;}
+  function node(t,p){for(const i of p){if(!Number.isInteger(i)||i<0||i>=t.length)throw Error('头的位置已改变');t=t[i];}return t;}
+  function cut(tree,path,n,options={}){
+    if(!Number.isInteger(n)||n<1||n>10000||!Array.isArray(path)||!path.length||node(tree,path).length)throw Error('只能斩下一个叶子头');
+    const copies=Math.max(1,n-(options.inhibit||0)),depth=path.length,t=clone(tree);
+    const parent=node(t,path.slice(0,-1));parent.splice(path.at(-1),1);
+    if(depth>1){
+      const extra=size(parent)*copies;
+      if(size(t)+extra>(options.maxNodes||512))return null;
+      const gp=node(t,path.slice(0,-2));for(let j=0;j<copies;j++)gp.push(clone(parent));
+    }
+    return {tree:canonical(t),reward:depth*depth,depth,copies:depth>1?copies:0};
+  }
+  function replay(tree,path,opts={}){
+    validate(tree,96);if(!Array.isArray(path)||path.length>128)throw Error('斩法长度无效');
+    let t=canonical(tree),reward=0;
+    for(let i=0;i<path.length;i++){if(!t.length)throw Error('蛇已死亡，不能继续斩击');const r=cut(t,path[i],i+1,{maxNodes:512,...opts});if(!r)throw Error('此斩法超出有限验证预算');reward+=r.reward;t=r.tree;}
+    return {dead:!t.length,cuts:path.length,reward,tree:t};
+  }
+return {key,heads,replay};
+})();
+const clone=x=>JSON.parse(JSON.stringify(x));
+const int=(n,a,b)=>{if(!Number.isInteger(n)||n<a||n>b)throw Error('整数超出验证范围');return n;};
+// Principal binary Veblen normal forms below Gamma_0. Naturals are numbers.
+// phi(0,0)=1; a smaller-index phi absorbs a higher-index fixed point in slot b.
+function vcmp(x,y){if(x===y)return 0;if(typeof x==='number')return typeof y==='number'?Math.sign(x-y):-1;if(typeof y==='number')return 1;
+  const a=vcmp(x[0],y[0]);if(a===0)return vcmp(x[1],y[1]);return a<0?(vcmp(x[1],y)<0?-1:1):(vcmp(x,y[1])>0?1:-1);}
+function vphi(a,b){if(a===0&&b===0)return 1;if(Array.isArray(b)&&vcmp(a,b[0])<0)return b;const x=[a,b];if(JSON.stringify(x).length>24000)throw Error('Veblen 记号超过结构预算');return x;}
+function vfmt(x,depth=0){if(depth>8)return '…';return typeof x==='number'?String(x):'φ('+vfmt(x[0],depth+1)+', '+vfmt(x[1],depth+1)+')';}
+function wire(board,options={}){if(!Array.isArray(board)||board.length!==64||board.some(t=>!['.','0','1','2','3','w','E','p','f'].includes(t)))throw Error('布线应为 8×8');
+  const values=[],absorbed=[];let nodes=0,loops=0;
+  for(let i=0;i<64;i++){const t=board[i],a=i%8?values[i-1]:0,b=i>=8?values[i-8]:0;let v;
+    if(t==='p'){nodes++;v=options.swap?vphi(b,a):vphi(a,b);if(v===b)absorbed.push(i);}
+    else if(t==='f'){loops++;v=vcmp(a,b)>=0?a:b;for(let j=0;j<(options.feedback||2);j++)v=vphi(v,0);}
+    else if(t==='w')v=vphi(0,1);else if(t==='E')v=vphi(1,0);else if(t==='.')v=options.oneway?a:vcmp(a,b)>=0?a:b;else v=Number(t);values.push(v);
+  }
+  return {value:values[63],values,nodes,loops,absorbed,score:Math.max(1,65-board.filter(t=>t!=='.').length-absorbed.length),summary:vfmt(values[63])};
+}
+const leaf=c=>({c,ch:[]});
+function treeSize(t){return 1+t.ch.reduce((n,c)=>n+treeSize(c),0);}
+function treeCheck(t,colors=3,max=40){let n=0;function walk(t,d){if(++n>max||d>40||!t||typeof t!=='object'||!Array.isArray(t.ch)||t.ch.length>39)throw Error('树超出节点预算');int(t.c,0,colors-1);t.ch.forEach(c=>walk(c,d+1));}walk(t,0);return t;}
+// Rooted homeomorphic embedding: children must enter distinct branches.
+function embeds(a,b,colorBlind=false){const memo=new Map(),ids=new WeakMap();let seq=0;const id=t=>{if(!ids.has(t))ids.set(t,++seq);return ids.get(t);};
+  function match(a,b){const k=id(a)+','+id(b);if(memo.has(k))return memo.get(k);let ok=false;
+    if((colorBlind||a.c===b.c)&&a.ch.length<=b.ch.length){const pairs=a.ch.map(c=>b.ch.map(d=>go(c,d))),matched=Array(b.ch.length).fill(-1);function augment(i,seen){for(let j=0;j<b.ch.length;j++)if(pairs[i][j]&&!seen[j]){seen[j]=true;if(matched[j]<0||augment(matched[j],seen)){matched[j]=i;return true;}}return false;}ok=a.ch.every((_,i)=>augment(i,[]));}
+    if(!ok)ok=b.ch.some(c=>go(a,c));memo.set(k,ok);return ok;
+  }function go(a,b){return match(a,b);}return go(a,b);
+}
+function forest(sequence,options={}){if(!Array.isArray(sequence)||sequence.length>96)throw Error('森林超过 96 棵验证预算');const colors=options.colors||3,soil=options.soil||0;let total=0;
+  for(let i=0;i<sequence.length;i++){const t=treeCheck(sequence[i],colors);total+=treeSize(t);if(total>4096||treeSize(t)>i+1+soil)throw Error('第 '+(i+1)+' 棵超过土壤节点上限');
+    if(options.even&&treeSize(t)%2)throw Error('双生挑战要求偶数节点');if(options.nochain){const depth=t=>1+Math.max(0,...t.ch.map(depth));if(depth(t)>3)throw Error('禁链挑战要求深度不超过 3');}
+    for(let j=0;j<i;j++)if(embeds(sequence[j],t,options.colorBlind))throw Error('第 '+(j+1)+' 棵可嵌入第 '+(i+1)+' 棵');
+  }return {score:sequence.length,summary:sequence.length+' 棵合法树 · '+total+' 节点',nodes:total};
+}
+// Exact finite ordinal polynomials in a formal Omega; no claim psi is monotonic.
+function polyCompare(a,b){for(let i=5;i>=0;i--)if(a[i]!==b[i])return Math.sign(a[i]-b[i]);return 0;}
+function polyFmt(a){return a.map((n,i)=>n?(i?'Ω'+(i===1?'':'^'+i)+(n===1?'':'·'+n):String(n)):'').reverse().filter(Boolean).join(' + ')||'0';}
+function cellsCheck(cells,max=256){if(!Array.isArray(cells)||cells.length>max)throw Error('种子超过细胞预算');const seen=new Set();for(const p of cells){if(!Array.isArray(p)||p.length!==2)throw Error('细胞坐标无效');int(p[0],-2048,2048);int(p[1],-2048,2048);const k=p.join(',');if(seen.has(k))throw Error('重复细胞');seen.add(k);}return cells;}
+function lifeStep(cells,rule='B3/S23',torus=0){const counts=new Map(),live=new Set(cells.map(p=>p.join(',')));
+  for(const[x,y]of cells)for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy){const xx=torus?(x+dx+torus)%torus:x+dx,yy=torus?(y+dy+torus)%torus:y+dy,k=xx+','+yy;counts.set(k,(counts.get(k)||0)+1);}
+  const result=[];for(const[k,n]of counts)if(n===3||n===2&&live.has(k)||rule==='B36/S23'&&n===6&&!live.has(k))result.push(k.split(',').map(Number));return result;
+}
+function normCells(cells){if(!cells.length)return {key:'',x:0,y:0};const x=Math.min(...cells.map(p=>p[0])),y=Math.min(...cells.map(p=>p[1]));return {key:cells.map(p=>(p[0]-x)+','+(p[1]-y)).sort().join(';'),x,y};}
+function* lifeJob(design,options={}){const seed=cellsCheck(design.cells),steps=int(design.steps??100,1,8192),rule=design.rule||'B3/S23';if(!['B3/S23','B36/S23'].includes(rule))throw Error('未知生命规则');
+  let cells=clone(seed),peak=cells.length,period=0,shift=[0,0],firstRepeat=0,extinct=0;const seen=new Map(),start=normCells(cells);seen.set(start.key,{g:0,x:start.x,y:start.y});
+  for(let g=1;g<=steps;g++){cells=lifeStep(cells,rule,options.torus||0);peak=Math.max(peak,cells.length);if(cells.length>20000)throw Error('活细胞超过 20000 的模拟预算');if(!cells.length&&!extinct)extinct=g;
+    if(cells.length<=1024&&!period){const n=normCells(cells),p=seen.get(n.key);if(p){period=g-p.g;shift=[n.x-p.x,n.y-p.y];firstRepeat=p.g;}else if(seen.size<2048)seen.set(n.key,{g,x:n.x,y:n.y});}
+    if(g%8===0)yield {generation:g,population:cells.length};
+  }
+  return {cells,generation:steps,population:cells.length,peak,period,shift,firstRepeat,extinct,score:Math.max(1,peak+steps/20),summary:steps+' 代 · '+cells.length+' 细胞'+(period?' · 周期 '+period+' / 平移 '+shift.join(','):' · 尚未证明稳定')};
+}
+function machineCheck(m){if(!m||!Array.isArray(m.table))throw Error('转移表无效');int(m.states,2,6);int(m.symbols,2,3);if(m.table.length!==m.states*m.symbols)throw Error('转移表尺寸无效');let halts=0;
+  for(const t of m.table){if(typeof t!=='string'||!/^\d[LR][A-FH]$/.test(t)||Number(t[0])>=m.symbols||t[2]!=='H'&&t.charCodeAt(2)-65>=m.states)throw Error('转移应为 1RB、0LA 或 1RH');if(t[2]==='H')halts++;}if(halts!==1)throw Error('转移表必须恰有一个停机格');return m;
+}
+function machineInit(m){machineCheck(m);return {tape:new Map(),head:0,state:0,steps:0,halted:false,m};}
+function machineStep(v){if(v.halted)return;const t=v.m.table[v.state*v.m.symbols+(v.tape.get(v.head)||0)],w=Number(t[0]);if(w)v.tape.set(v.head,w);else v.tape.delete(v.head);v.head+=t[1]==='R'?1:-1;v.state=t[2]==='H'?-1:t.charCodeAt(2)-65;v.steps++;v.halted=v.state<0;}
+function config(v,relative=false){return v.state+'|'+(relative?'':v.head+'|')+[...v.tape].map(([p,n])=>[p-(relative?v.head:0),n]).sort((a,b)=>a[0]-b[0]).map(x=>x.join(':')).join(',');}
+function* machineJob(design){const m=machineCheck(design.machine||design),budget=int(design.budget??100000,1,100000000),codes=m.table.map(t=>[Number(t[0]),t[1]==='R'?1:-1,t[2]==='H'?-1:t.charCodeAt(2)-65]);
+  let size=32768,tape=new Uint8Array(size),head=size>>1,origin=-(size>>1),state=0,steps=0,ones=0,halted=false,min=0,max=0;
+  while(steps<budget){if(head<0||head>=size){if(size>=4194304)throw Error('纸带超过 4 MiB 预算');const next=new Uint8Array(size*2);next.set(tape,size>>1);head+=size>>1;origin-=size>>1;tape=next;size*=2;}
+    const t=codes[state*m.symbols+tape[head]],before=tape[head];if(before===1)ones--;if(t[0]===1)ones++;tape[head]=t[0];head+=t[1];state=t[2];steps++;const position=origin+head;if(position<min)min=position;if(position>max)max=position;
+    if(state<0){halted=true;break;}if(steps%50000===0)yield {steps,ones};
+  }
+  const cells=[];for(let i=0;i<tape.length;i++)if(tape[i])cells.push([i+origin,tape[i]]);
+  return {halted,steps,ones,cells:cells.slice(0,8192),head:origin+head,state,min,max,score:halted?Math.max(1,Math.log2(steps+1)*Math.max(1,ones)):0,summary:(halted?'已停机':'预算内未判定')+' · '+steps.toLocaleString('en-US')+' 步 · '+ones+' 个 1'};
+}
+function certify(m,start,period,translation){machineCheck(m);int(start,0,10000);int(period,1,10000);int(translation,-10000,10000);if(start+period>20000)throw Error('证书超过 20000 步预算');
+  const v=machineInit(m);for(let i=0;i<start&&!v.halted;i++)machineStep(v);if(v.halted)throw Error('起点前已经停机');const before=config(v,true),head=v.head;
+  for(let i=0;i<period&&!v.halted;i++)machineStep(v);if(v.halted||config(v,true)!==before||v.head-head!==translation)throw Error('证书未通过完整纸带配置重放');return {kind:translation?'translation':'cycle',start,period,translation,verified:true};
+}
+const PROPOSITIONS=[['CH','连续统假设'],['notCH','¬CH'],['diamond','◇'],['MA','Martin 公理'],['PFA','适当强迫公理'],['VL','V=L'],['GCH','广义连续统假设'],['measurable','存在可测基数'],['c2','连续统 = ℵ₂']];
+const IMPLICATIONS=[['VL','GCH','Gödel, The Consistency of the Continuum Hypothesis (1940)'],['VL','diamond','Jensen, The fine structure of the constructible hierarchy (1972)'],['GCH','CH','GCH 在 ℵ₀ 处的实例'],['diamond','CH','Jensen diamond principle'],['PFA','MA','Proper forcing axiom 的 ccc 实例'],['PFA','c2','Baumgartner, Applications of the proper forcing axiom (1984)'],['c2','notCH','ℵ₂ > ℵ₁']];
+function universe(selected){if(!Array.isArray(selected)||selected.length>9||new Set(selected).size!==selected.length||selected.some(s=>!PROPOSITIONS.some(p=>p[0]===s)))throw Error('宇宙命题无效');const set=new Set(selected);let changed=true;while(changed){changed=false;for(const[a,b]of IMPLICATIONS)if(set.has(a)&&!set.has(b)){set.add(b);changed=true;}}
+  const conflicts=[];for(const[a,b,why]of [['CH','notCH','CH 与 ¬CH'],['VL','measurable','Scott 定理：可测基数推出 V≠L']])if(set.has(a)&&set.has(b))conflicts.push(why);
+  return {closure:[...set],conflicts,valid:conflicts.length===0};
+}
+function reflection(design){if(!Array.isArray(design.slots)||design.slots.length!==8)throw Error('反射之塔需要 8 层');design.slots.forEach(n=>int(n,-1,7));int(design.critical,0,7);if(typeof design.choice!=='boolean')throw Error('选择公理状态无效');let score=0;const used=new Set();for(let i=0;i<8;i++)if(design.slots[i]>=0){const source=design.slots[i];if(source>i)throw Error('只能反射本层或更低层的快照');score+=(source+1)*(i>=design.critical?1.25+.18*design.critical:1);used.add(source);}score+=used.size*2;return {score,summary:'反射 '+design.slots.filter(n=>n>=0).length+' 槽 · 临界点 '+(design.critical+11)+' · '+(design.choice?'AC 开启':'AC 关闭'),choice:design.choice};}
+function legacyDesign(design){const allowed=['CH','notCH','diamond','MA','VL','measurable','natural','highlife','ternary','fixed'];if(!Array.isArray(design.carry)||design.carry.length>3||new Set(design.carry).size!==design.carry.length||design.carry.some(x=>!allowed.includes(x)))throw Error('最多选择三个不同遗产');const u=universe(design.carry.filter(x=>PROPOSITIONS.some(p=>p[0]===x)));if(!u.valid)throw Error('遗产命题相互冲突');return {score:1+design.carry.length*3,summary:'封存 '+design.carry.length+' 项相容遗产',valid:true};}
+const TITLES={12:'Veblen 布线',13:'Kruskal 森林',14:'投影前排序',15:'生命种子',16:'停机程序',17:'非停机证书',18:'相容宇宙',19:'反射之塔',20:'轮回遗产'};
+function drain(g){let v;do{v=g.next();}while(!v.done);return v.value;}
+TITLES[11]='九头蛇';
+const roman=['XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const era=i=>11+Math.floor(i/40), extra=i=>i%40>=24;
+const num=i=>String(i%40-(extra(i)?24:0)+1).padStart(2,'0');
+const code=i=>roman[era(i)-11]+'-'+(extra(i)?'E':'')+num(i);
+const items={CH:'相邻结算',notCH:'开放宇宙',diamond:'预见',MA:'额外撤销',VL:'构造宇宙',measurable:'可测反射',natural:'自然和起步',highlife:'HighLife 预设',ternary:'三符号预设',fixed:'确定性规则'};
+const letter=j=>String.fromCharCode(65+j);
+const coord=j=>letter(j%8)+(1+Math.floor(j/8));
+const clause=c=>c.map(([j,b])=>coord(j)+'='+b).join(' 或 ');
+const met=(c,d)=>c.some(([j,b])=>d.grid[j]===b);
+const requireRule=(ok,msg)=>{if(!ok)throw Error(msg)};
+function grade(i,d){
+  const q=bank[i], result=(ok,full,note)=>({stars:ok?(full?3:2):0,note});
+  switch(era(i)){
+    case 11:{
+      const r=Hydra.replay(q.tree,d.path),note=`已用 ${r.cuts} 刀，基础蛇鳞 ${r.reward}`;
+      if(!r.dead)return result(false,false,'九头蛇仍存活，'+note);
+      if(r.cuts>q.maxCuts)return result(false,false,'超出刀数限制，'+note);
+      if(q.kind==='exact')return result(r.cuts===q.target,true,note);
+      if(q.kind==='reward')return result(r.reward>=q.target,r.reward>=(q.high??q.target),note);
+      return {stars:r.cuts<=q.target?3:r.cuts===q.target+1?2:1,note};
+    }
+    case 12:{
+      const r=wire(d.board,{feedback:int(d.feedback,1,6)}),n=d.board.filter(t=>t!=='.').length;
+      return result(vcmp(r.value,q.target)===0,n<=q.parts,`输出 ${r.summary}，用了 ${n} 块非导线砖`);
+    }
+    case 13:{
+      const r=forest(d.sequence,{colors:q.colors,soil:q.target===1?1:q.soil});
+      const depth=t=>1+Math.max(0,...t.ch.map(depth));
+      if(q.depth)requireRule(d.sequence.every(t=>depth(t)<=q.depth),'树的深度超限');
+      return result(q.target===1?r.score===1:r.score>=q.minimum,q.target===1?r.nodes===1:r.score>=q.target,r.summary);
+    }
+    case 14:{
+      const cards=d.order.map(j=>q.cards[int(j,0,5)]);
+      requireRule(cards.length===6&&new Set(cards).size===6,'需要六张不同的卡');
+      let n=0;
+      for(let j=0;j<6;j++)for(let k=j+1;k<6;k++)if(polyCompare(cards[j],cards[k])*(q.reverse?-1:1)>0)n++;
+      return result(n<=(q.tolerance??3),!n,`逆序对 ${n} 组`);
+    }
+    case 15:{
+      const n=d.cells.length;
+      requireRule(n>0&&n<=q.limit,`初始细胞应为 1 至 ${q.limit} 个`);
+      const r=drain(lifeJob({cells:d.cells,steps:q.steps,rule:q.rule}));
+      return result(q.target?r.population>=3:r.population===0,n<=q.budget&&(q.target?r.population>=q.target&&(!q.period||q.period===r.period):r.extinct>=100),r.extinct?`第 ${r.extinct} 代消亡`:r.summary);
+    }
+    case 16:{
+      const m=d.machine;
+      requireRule(m.states===q.states&&m.symbols===2,'机器规模不符');
+      const r=drain(machineJob({machine:m,budget:q.maxSteps}));
+      requireRule(!q.dir||m.table[0][1]===q.dir,'首步方向不符');
+      return result(r.halted&&r.steps>=q.minimum&&r.ones>=(q.ones||0),r.steps>=q.target,r.summary);
+    }
+    case 17:{
+      const {start,period,translation}=d.certificate;
+      certify(q.machine,start,period,translation);
+      // Any smaller fundamental period divides a verified period.
+      const v=machineInit(q.machine);
+      for(let j=0;j<start;j++)machineStep(v);
+      const base=config(v,true);
+      for(let j=1;j<=period/2;j++){
+        machineStep(v);
+        if(period%j===0&&config(v,true)===base)return result(true,false,'证书成立，周期还可以缩短');
+      }
+      return result(true,true,'完整纸带重放通过');
+    }
+    case 18:{
+      const u=universe(d.selected);
+      requireRule(u.valid,u.conflicts.join('；'));
+      requireRule(!q.required||d.selected.length===q.required&&!u.closure.includes(q.exclude),'命题数或闭包不符合限制');
+      const n=q.clauses.filter(c=>met(c,d)).length,filled=d.grid.filter(v=>v>=0).length;
+      return result(n===q.clauses.length,filled<=(q.cap??12),`已覆盖 ${n} / ${q.clauses.length}，填入 ${filled} 格`);
+    }
+    case 19:{
+      const r=reflection(d);
+      requireRule(!q.noChoice||!d.choice,'须关闭 AC');
+      requireRule(!d.slots.includes(q.ban)&&d.critical>=(q.minCritical??0),'来源或临界点不符合限制');
+      return result(r.score>=q.target,r.score>=(q.high??61),`反射得分 ${r.score.toFixed(2)}`);
+    }
+    case 20:{
+      const r=legacyDesign(d),selected=d.carry.filter(v=>PROPOSITIONS.some(([k])=>k===v));
+      requireRule(!q.pool||d.carry.every(k=>q.pool.includes(k))&&selected.length===q.count,'遗产范围或命题数不符');
+      return result(d.carry.length===q.target,universe(selected).closure.length>selected.length,r.summary);
+    }
+  }
+}
+function goal(q,e){
+  switch(e){
+    case 11:
+      if(q.kind==='exact')return [`恰好在第 ${q.target} 刀击杀九头蛇`];
+      if(q.kind==='reward')return [`${q.maxCuts} 刀内击杀九头蛇，基础蛇鳞 ≥ ${q.target}`,q.high?`基础蛇鳞 ≥ ${q.high}`:null];
+      return [`${q.maxCuts} 刀内击杀九头蛇`,`${q.target} 刀内击杀`];
+    case 12:return [`拼出 ${vfmt(q.target)}`,`非导线砖 ≤ ${q.parts} 块`];
+    case 13:return q.target===1?['单色树 · 栽种 1 棵，节点数 ≤ 2','节点数 ≤ 1']:
+      [`${q.colors} 色 · 土壤 ${q.soil} · 栽种至少 ${q.minimum} 棵合法树`+(q.depth?` · 深度 ≤ ${q.depth}`:''),`至少 ${q.target} 棵`];
+    case 14:return [`按 Ω 多项式${q.reverse?'降':'升'}序排列 · 逆序对 ≤ ${q.tolerance??3}`,'完全有序'];
+    case 15:return [`${q.rule} · 初始 ≤ ${q.limit} 个 · 第 ${q.steps} 代${q.target?'存活 ≥ 3 个':'全部消亡'}`,
+      q.target?`初始 ≤ ${q.budget} 个，存活 ≥ ${q.target} 个`+(q.period?`，周期为 ${q.period}`:''):'第 100 代或之后才消亡'];
+    case 16:return [`${q.states} 状态二符号 · 在 ${q.minimum} 至 ${q.maxSteps} 步内停机`+(q.dir?` · 首步向${q.dir==='L'?'左':'右'}，停机时至少 ${q.ones} 个 1`:''),`停机步数 ≥ ${q.target}`];
+    case 17:return ['提交完整纸带可重放的周期或平移非停机证书','使用最短周期'];
+    case 18:return [`构造相容宇宙 · 满足 ${q.clauses.length} 条有限覆盖约束`+(q.required?` · 选 ${q.required} 条命题，闭包不含 ${q.exclude}`:''),`最多填 ${q.cap??12} 格`];
+    case 19:return [`反射得分 ≥ ${q.target}`+(q.noChoice?' · 关闭 AC':'')+(q.minCritical?` · 禁用来源层 ${q.ban+1} · κ ≥ ${q.minCritical}`:''),`得分 ≥ ${q.high??61}`];
+    case 20:return [`封存 ${q.target} 个相容遗产`+(q.count?`，其中恰有 ${q.count} 条命题`:''),'额外推出至少一条未选命题'];
+  }
+}
+// UI
+const $=id=>document.getElementById(id);
+const icon=name=>`<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const btn=(action,name,text='',label=text,disabled=false)=>`<button data-act="${action}" aria-label="${label}" title="${label}" ${disabled?'disabled':''}>${name?icon(name):''}${text}</button>`;
+const star=n=>icon('star').repeat(n);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const select=(id,values,current,label)=>`<select data-field="${id}" aria-label="${label}">${values.map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${t}</option>`).join('')}</select>`;
+function blank(i){
+  const q=bank[i];
+  switch(era(i)){
+    case 11:return {path:[]};
+    case 12:return {board:Array(64).fill('.'),feedback:2};
+    case 13:return {sequence:[],tree:leaf(0)};
+    case 14:return {order:[0,1,2,3,4,5]};
+    case 15:return {cells:[]};
+    case 16:return {machine:{states:q.states,symbols:2,table:Array(q.states*2).fill('')}};
+    case 17:return {certificate:{start:'',period:'',translation:''}};
+    case 18:return {grid:Array(64).fill(-1),selected:[]};
+    case 19:return {slots:Array(8).fill(-1),critical:0,choice:!q.noChoice};
+    case 20:return {carry:[]};
+  }
+}
+const key='hypertower.puzzles.v2';
+const scores=Array(bank.length).fill(0),drafts=new Map();
+try{
+  const stored=JSON.parse(localStorage.getItem(key)),legacy=JSON.parse(localStorage.getItem('hypertower.puzzles.v1'));
+  scores.forEach((_,i)=>{
+    const current=stored?.[code(i)],old=legacy?.[i-40];
+    scores[i]=Math.max([1,2,3].includes(current)?current:0,[2,3].includes(old)?old:0);
+  });
+}catch{}
+let i,e,q,d,undo=[],paint;
+function start(j){
+  if(!bank[j])return;
+  if(d)drafts.set(i,{d,undo,paint});
+  i=j;e=era(j);q=bank[j];
+  ({d,undo,paint}=drafts.get(j)||{d:blank(i),undo:[],paint:e===12?'p':0});
+  $('menu').classList.remove('open');
+  try{history.replaceState(null,'','#'+code(i))}catch{}
+  navigate();render();window.scrollTo(0,0);
+}
+function navigate(){
+  const base=(e-11)*40;
+  $('progress').innerHTML=`已完成 <b>${scores.filter(Boolean).length}</b> / ${bank.length}`;
+  $('eras').value=e;
+  $('numbers').innerHTML=[[0,24,'原题'],[24,16,'附加题']].map(([off,n,t])=>{
+    const first=base+off;
+    return `<div class="row group"><b>${t}</b><span>${scores.slice(first,first+n).filter(Boolean).length} / ${n}</span></div><div class="numbers">`+range(n,k=>{
+      const j=first+k,score=scores[j];
+      return `<button data-act="go:${j}" aria-current="${i===j}" aria-label="${t} ${num(j)}，${score?score+' 星':'未完成'}">${num(j)}<small>${star(score)}</small></button>`;
+    }).join('')+'</div>';
+  }).join('');
+  $('heading').innerHTML=`<div><div class="meta">${roman[e-11]} · ${extra(i)?'附加题':'原题'} ${num(i)}${e===11?' · 九头蛇':''}</div><h1>${q.name||TITLES[e]} <small>${star(scores[i])}</small></h1></div>`+btn('prev','chevron-left','','上一题',!i)+btn('next','chevron-right','','下一题',i===bank.length-1);
+  const [task,full]=goal(q,e);
+  $('goal').innerHTML=`<strong>${task}</strong>`+(full?`<div><small>${star(3)}</small>${full}</div>`:'');
+}
+function controls(){
+  $('actions').innerHTML=btn('undo','undo-2','','撤销',!undo.length)+btn('reset','rotate-ccw','',e===11?'重来':'清空沙盒')+'<span></span>'+btn('check','scan-line',e===11?'验证斩法':'验证设计')+btn('submit','check','提交');
+}
+function status(text='',kind=''){$('status').textContent=text;$('status').className=kind}
+function check(save){
+  const r=grade(i,d);let suffix='';
+  if(save&&r.stars){
+    scores[i]=Math.max(scores[i],r.stars);navigate();
+    try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(scores.map((s,j)=>[code(j),s]).filter(([,s])=>s))))}catch{suffix=' · 仅本次有效'}
+  }
+  status((save?'提交':'验证')+' · '+(r.stars?r.stars+' 星':'未通过')+' · '+r.note+suffix,r.stars?'ok':'error');
+}
+const tiles={'.':'→',p:'φ',f:'↻','1':'1','2':'2','3':'3',w:'ω',E:'ε₀'};
+function palette(list){return `<div class="palette">${list.map(([v,t,label])=>`<button data-act="paint:${v}" title="${label||t}" aria-pressed="${paint===v}">${t}</button>`).join('')}</div>`}
+function grid(n,cell){return `<div class="grid" style="--n:${n}">${range(n*n,j=>{
+  const [text,on]=cell(j),label=(n===8?coord(j):`${1+j%n},${1+Math.floor(j/n)}`)+' '+text;
+  return `<button class="${on?'on':''}" title="${label}" aria-label="${label}" data-act="cell:${j}">${text}</button>`;
+}).join('')}</div>`}
+function treeSVG(t){
+  let leaves=0,h=0,edges='',nodes='';
+  function walk(t,y){
+    h=Math.max(h,y);const xs=t.ch.map(c=>walk(c,y+32));
+    const x=xs.length?(xs[0]+xs.at(-1))/2:14+leaves++*30;
+    for(const u of xs)edges+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${y+32}" stroke="currentColor"/>`;
+    nodes+=`<circle cx="${x}" cy="${y}" r="10" fill="${['#0a786b','#a53962','#3955a0'][t.c]}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="white">${t.c+1}</text>`;
+    return x;
+  }
+  walk(t,14);return `<svg class="tree" viewBox="0 0 ${30*leaves} ${h+14}" width="${30*leaves}" height="${h+14}">${edges+nodes}</svg>`;
+}
+function machineTable(m){return `<table><tr><th>状态</th><th>读 0</th><th>读 1</th></tr>${range(m.states,j=>`<tr><th>${letter(j)}</th>${range(2,k=>{
+  const pos=j*2+k;
+  return `<td>${e===17?m.table[pos]:`<input data-transition="${pos}" aria-label="${letter(j)} 读 ${k}" maxlength="3" autocomplete="off" value="${esc(m.table[pos])}">`}</td>`;
+}).join('')}</tr>`).join('')}</table>`}
+function checks(keys,chosen){return `<div class="checks">${keys.map(([k,t])=>`<label><input type="checkbox" data-prop="${k}" ${chosen.includes(k)?'checked':''}>${k} · ${t}</label>`).join('')}</div>`}
+function hydraTree(tree){
+  if(!tree.length)return `<b>${icon('check')} 九头蛇已击杀</b>`;
+  function group(t,path=[]){
+    const unique=new Map();
+    t.forEach((child,j)=>{
+      const k=Hydra.key(child);
+      if(unique.has(k))unique.get(k).count++;
+      else unique.set(k,group(child,path.concat(j)));
+    });
+    const children=[...unique.values()];
+    return {path,children,count:1,width:children.reduce((n,c)=>n+c.width,0)||1};
+  }
+  const root=group(tree);let edges='',nodes='';
+  function draw(v,left,parent){
+    const x=160+(left+v.width/2-root.width/2)*88,y=34+v.path.length*66;
+    if(parent)edges+=`<path d="M${parent} L${x} ${y}"/>`;
+    const leaf=!v.children.length;
+    nodes+=`<g ${leaf?`class="head" role="button" tabindex="0" data-act="xcut:${v.path.join('.')}" aria-label="斩第 ${v.path.map(n=>n+1).join('·')} 枝的头"`:''}>
+      ${leaf?`<circle class="hit" cx="${x}" cy="${y}" r="27"/>`:''}
+      <circle cx="${x}" cy="${y}" r="${leaf?10:6}"/>
+      ${v.count>1?`<text x="${x+15}" y="${y-5}">×${v.count}</text>`:''}</g>`;
+    for(const child of v.children){draw(child,left,`${x} ${y}`);left+=child.width}
+  }
+  draw(root,0);
+  return `<svg viewBox="0 0 320 200" role="group" aria-label="九头蛇">${edges}<g fill="currentColor">${nodes}</g></svg>`;
+}
+function editor(){
+  switch(e){
+    case 11:{
+      const r=Hydra.replay(q.tree,d.path);
+      return `<div class="hydra">${hydraTree(r.tree)}</div><div class="hydra-stats">
+        <span>已用 <b>${r.cuts} / ${q.maxCuts}</b> 刀</span><span><b>${Hydra.heads(r.tree).length}</b> 个头</span><span>基础蛇鳞 <b>${r.reward}</b></span></div>`;
+    }
+    case 12:{
+      let output;try{output=wire(d.board,{feedback:d.feedback}).summary}catch(err){output=err.message}
+      return `<div class="split">${grid(8,j=>[tiles[d.board[j]],d.board[j]!=='.'])}<div class="tools">
+        ${palette(['.','p','f','1','2','3','w','E'].map((v,k)=>[v,tiles[v],['导线','φ 节点','反馈'][k]]))}
+        <label class="row">反馈迭代 ${select('feedback',range(6,j=>[j+1,j+1]),d.feedback,'反馈迭代')}</label>
+        <div>非导线砖 <b>${d.board.filter(t=>t!=='.').length}</b></div><div class="output">输出 <b>${output}</b></div></div></div>`;
+    }
+    case 13:return `<div class="split"><div class="treebox">${treeSVG(d.tree)}</div><div class="tools">
+      <b>第 ${d.sequence.length+1} 棵 · ${treeSize(d.tree)} / ${Math.min(40,d.sequence.length+1+(q.target===1?1:q.soil))} 节点</b>
+      <div class="pairs">${btn('color','','根颜色 '+(d.tree.c+1),'切换根颜色',q.colors===1)}${btn('clearTree','rotate-ccw','重置树')}
+      ${btn('chain','plus','接一层链')}${btn('branch','network','加分枝')}${btn('plant','check','栽种')}${btn('back','undo-2','回溯','回溯',!d.sequence.length)}</div></div></div>
+      <div class="forest">${d.sequence.map((t,j)=>`<div>T${j+1}${treeSVG(t)}</div>`).join('')}</div>`;
+    case 14:return d.order.map((v,j)=>`<div class="row card"><span>${j+1}.</span><b>${polyFmt(q.cards[v])}</b>${btn('up:'+j,'arrow-up','','上移',!j)}${btn('down:'+j,'arrow-down','','下移',j===5)}</div>`).join('');
+    case 15:{
+      const live=new Set(d.cells.map(([x,y])=>y*16+x));
+      return `<div class="life">${grid(16,j=>[live.has(j)?'●':'',live.has(j)])}<div class="row">初始细胞 ${live.size} / ${q.limit}${btn('run','scan-line','运行 '+q.steps+' 代')}</div><canvas hidden id="preview" width="460" height="230"></canvas></div>`;
+    }
+    case 16:return machineTable(d.machine);
+    case 17:return machineTable(q.machine)+`<div class="fields">${[['start','起点步数'],['period','周期'],['translation','平移量']].map(([key,label])=>`<label>${label}<input type="number" min="${key==='period'?1:key==='start'?0:-10000}" max="10000" data-cert="${key}" value="${d.certificate[key]}"></label>`).join('')}</div>`;
+    case 18:return `${checks(PROPOSITIONS,d.selected)}<div class="split"><div>${grid(8,j=>[d.grid[j]<0?'·':d.grid[j],d.grid[j]>=0])}
+      ${palette([[0,'填 0'],[1,'填 1'],[-1,'擦除']])}</div><div><p>已覆盖 ${q.clauses.filter(c=>met(c,d)).length} / ${q.clauses.length} · 已填 ${d.grid.filter(n=>n>=0).length} 格</p>
+      <ol id="clauses">${q.clauses.map(c=>`<li class="${met(c,d)?'met':''}">${clause(c)}</li>`).join('')}</ol></div></div>`;
+    case 19:return `<div class="pairs">${d.slots.map((v,j)=>`<label>第 ${j+1} 层 ${select('slot:'+j,[[-1,'空槽'],...range(j+1,k=>[k,'反射第 '+(k+1)+' 层']).filter(([k])=>k!==q.ban)],v,'第 '+(j+1)+' 层')}</label>`).join('')}
+      <label>临界点 κ ${select('critical',range(8,k=>[k,k]),d.critical,'临界点')}</label><label><input type="checkbox" data-field="choice" ${d.choice?'checked':''} ${q.noChoice?'disabled':''}>选择公理 AC</label></div><p>反射得分 ${reflection(d).score.toFixed(2)}</p>`;
+    case 20:return checks(Object.entries(items).filter(([k])=>!q.pool||q.pool.includes(k)),d.carry)+`<p>已选 ${d.carry.length} / ${q.target} 项</p>`;
+  }
+}
+function render(){
+  const scroll=$('clauses')?.scrollTop||0;
+  $('editor').innerHTML=editor();controls();status();
+  if($('clauses'))$('clauses').scrollTop=scroll;
+}
+function runLife(){
+  const r=drain(lifeJob({cells:d.cells,steps:q.steps,rule:q.rule}));status(r.summary);
+  const canvas=$('preview'),ctx=canvas.getContext('2d');canvas.hidden=!r.population;
+  ctx.clearRect(0,0,460,230);if(!r.population)return;
+  const xs=r.cells.map(c=>c[0]),ys=r.cells.map(c=>c[1]);
+  const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x+1,h=Math.max(...ys)-y+1;
+  const s=Math.min(18,450/w,220/h);ctx.fillStyle='#0a786b';
+  for(const [a,b] of r.cells)ctx.fillRect(230+(a-x-w/2)*s,115+(b-y-h/2)*s,s*.9,s*.9);
+}
+function edit(fn,refresh=true){
+  const copy=clone(d);fn(copy);
+  undo.push(d);if(undo.length>64)undo.shift();d=copy;
+  if(refresh)render();else{controls();status()}
+}
+function changeCell(v,j){
+  if(e===12)v.board[j]=paint;
+  if(e===15){
+    const k=v.cells.findIndex(([x,y])=>16*y+x===j);
+    if(k>=0)v.cells.splice(k,1);
+    else{requireRule(v.cells.length<q.limit,'初始细胞达到上限');v.cells.push([j%16,Math.floor(j/16)])}
+  }
+  if(e===18)v.grid[j]=paint;
+}
+function treeAction(v,a){
+  const t=v.tree;
+  switch(a){
+    case 'color':t.c=(t.c+1)%q.colors;break;
+    case 'clearTree':v.tree=leaf(0);break;
+    case 'chain':v.tree={c:t.c,ch:[t]};break;
+    case 'branch':t.ch.push(leaf(t.c));break;
+    case 'plant':v.sequence.push(clone(t));grade(i,v);break;
+    case 'back':v.sequence.pop();break;
+  }
+  treeCheck(v.tree,q.colors);
+}
+$('editor').addEventListener('keydown',event=>{
+  if(event.target.matches('.head')&&['Enter',' '].includes(event.key)){
+    event.preventDefault();if(!event.repeat)event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  }
+});
+document.addEventListener('click',event=>{
+  const b=event.target.closest('[data-act]');if(!b)return;
+  const [a,x]=b.dataset.act.split(':'),j=Number(x);
+  try{
+    switch(a){
+      case 'menu':$('menu').classList.toggle('open');break;
+      case 'random':start((i+1+Math.floor(Math.random()*(bank.length-1)))%bank.length);break;
+      case 'go':start(j);break;
+      case 'next':start(i+1);break;
+      case 'prev':start(i-1);break;
+      case 'reset':edit(v=>Object.assign(v,blank(i)));break;
+      case 'undo':if(undo.length){d=undo.pop();render()}break;
+      case 'check':case 'submit':check(a==='submit');break;
+      case 'xcut':edit(v=>{
+        requireRule(v.path.length<q.maxCuts,'已到本题刀数上限');
+        v.path.push(x.split('.').map(Number));Hydra.replay(q.tree,v.path);
+      });break;
+      case 'paint':paint=e===12?x:j;render();break;
+      case 'cell':edit(v=>changeCell(v,j));break;
+      case 'up':case 'down':edit(({order})=>{const k=j+(a==='up'?-1:1);[order[j],order[k]]=[order[k],order[j]]});break;
+      case 'run':runLife();break;
+      default:if(e===13)edit(v=>treeAction(v,a));
+    }
+    if(event.detail===0&&!b.isConnected){
+      const same=document.querySelector(`[data-act="${b.dataset.act}"]`);
+      (same||(a==='xcut'?document.querySelector('.head')||document.querySelector('[data-act="submit"]'):null))?.focus({preventScroll:true});
+    }
+  }catch(err){status(err.message,'error')}
+});
+$('editor').addEventListener('input',({target:t})=>{
+  const {transition,cert}=t.dataset;
+  if(transition!==undefined){
+    t.value=t.value.toUpperCase().replace(/[^0-1A-FHLR]/g,'');
+    edit(v=>v.machine.table[transition]=t.value,false);
+  }
+  if(cert)edit(v=>v.certificate[cert]=t.value===''?'':Number(t.value),false);
+});
+$('editor').addEventListener('change',({target:t})=>{
+  const {field,prop}=t.dataset;
+  if(field)edit(v=>{
+    if(field.startsWith('slot:'))v.slots[field.split(':')[1]]=Number(t.value);
+    else v[field]=field==='choice'?t.checked:Number(t.value);
+  });
+  if(prop)edit(v=>{const k=e===18?'selected':'carry';v[k]=t.checked?[...v[k],prop]:v[k].filter(x=>x!==prop)});
+});
+$('eras').innerHTML=roman.map((r,j)=>`<option value="${11+j}">${r} · ${TITLES[11+j]}</option>`).join('');
+$('eras').onchange=()=>start((Number($('eras').value)-11)*40);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')$('menu').classList.remove('open')});
+function openHash(){const n=bank.findIndex((_,k)=>code(k)===location.hash.slice(1));start(Math.max(0,n))}
+window.addEventListener('hashchange',openHash);openHash();
+</script>
+</body></html>
